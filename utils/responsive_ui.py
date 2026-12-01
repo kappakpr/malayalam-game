@@ -23,12 +23,22 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+try:
+    from PySide6.QtWidgets import QScroller
+except ImportError:
+    QScroller = None
+
+
+def _enable_horizontal_touch_scroll(scroll_area: QScrollArea) -> None:
+    if QScroller is not None and not QScroller.hasScroller(scroll_area.viewport()):
+        QScroller.grabGesture(scroll_area.viewport(), QScroller.LeftMouseButtonGesture)
+
 
 def _compact_level_label(text: str) -> str:
     """Turn '🌱 Level 6 · Level 6 · ...' into a compact '🌱 Lv 6' badge for narrow screens."""
     match = re.search(r"\bLevel\s+(\d+)\b", text, flags=re.IGNORECASE)
     if match:
-        prefix = "🌱 " if "🌱" in text else ""
+        prefix = "🌱 " if "🌱" in text else ("🎉 " if "🎉" in text else "")
         return f"{prefix}Lv {match.group(1)}"
     if "·" in text:
         return text.split("·", 1)[0].strip()
@@ -66,7 +76,7 @@ class ResponsiveHeaderMixin:
             if narrow:
                 widget.setStyleSheet(
                     base_css
-                    + "\nQPushButton, QLabel { padding: 4px 7px; font-size: 11px; }"
+                    + "\nQPushButton, QLabel { padding: 4px 6px; font-size: 11px; }"
                 )
             else:
                 widget.setStyleSheet(base_css)
@@ -127,6 +137,7 @@ class ResponsiveHeaderMixin:
         self._actions_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self._actions_scroll.setFrameShape(QFrame.NoFrame)
         self._actions_scroll.setStyleSheet("background: transparent;")
+        _enable_horizontal_touch_scroll(self._actions_scroll)
 
         actions_container = QWidget()
         actions_container.setStyleSheet("background: transparent;")
@@ -146,6 +157,7 @@ class ResponsiveHeaderMixin:
         tab_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         tab_scroll.setFrameShape(QFrame.NoFrame)
         tab_scroll.setStyleSheet("background: transparent;")
+        _enable_horizontal_touch_scroll(tab_scroll)
 
         tab_container = QWidget()
         tab_container.setStyleSheet("background: transparent;")

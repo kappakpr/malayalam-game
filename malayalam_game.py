@@ -134,6 +134,10 @@ class MalayalamGamesWindow(QMainWindow, ResponsiveHeaderMixin):
             return f"{icon} Lv {level}"
         return f"{icon} Level {level} · {clean_title}" if clean_title else f"{icon} Level {level}"
 
+    def _format_stars_text(self) -> str:
+        narrow = self.width() > 0 and self.width() < 680
+        return f"⭐ {self.score}" if narrow else f"⭐ Stars: {self.score}"
+
     def _init_celebration_sound(self) -> _SoundEffect | None:
         if QSoundEffect is None:
             print("[CelebrationAudio] QSoundEffect unavailable; skipping sound effect init.")
@@ -251,6 +255,8 @@ class MalayalamGamesWindow(QMainWindow, ResponsiveHeaderMixin):
                     celebrating=time.monotonic() < self._celebration_until,
                 )
             )
+        if hasattr(self, "score_lbl"):
+            self.score_lbl.setText(self._format_stars_text())
         if hasattr(self, "_relayout_top_bar"):
             self._relayout_top_bar()
 
@@ -294,7 +300,7 @@ class MalayalamGamesWindow(QMainWindow, ResponsiveHeaderMixin):
 
     def add_stars(self, points: int):
         self.score += points
-        self.score_lbl.setText(f"⭐ Stars: {self.score}")
+        self.score_lbl.setText(self._format_stars_text())
 
         new_level, new_title = level_info_for_score(self.score)
         if new_level > self.level:
@@ -433,7 +439,7 @@ class MalayalamGamesWindow(QMainWindow, ResponsiveHeaderMixin):
             "border-radius: 12px; font-size: 13px; font-weight: bold;"
         )
 
-        self.score_lbl = QLabel("⭐ Stars: 0")
+        self.score_lbl = QLabel(self._format_stars_text())
         self.score_lbl.setMinimumHeight(36)
         self.score_lbl.setStyleSheet(
             "background: #FFE66D; color: #5C4700; padding: 7px 13px; "

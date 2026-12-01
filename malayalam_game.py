@@ -95,6 +95,7 @@ class MalayalamGamesWindow(QMainWindow, ResponsiveHeaderMixin):
         self.score = 0
         self.level, self.level_title = level_info_for_score(self.score)
         self._celebration_until = 0.0
+        self._pending_celebration_play = False
 
         self.vocab_items: list[dict] = []
         self.trace_letters: list[dict] = []
@@ -146,38 +147,58 @@ class MalayalamGamesWindow(QMainWindow, ResponsiveHeaderMixin):
         if sound_path is None:
             print("[CelebrationAudio] No celebration sound path resolved.")
             return None
-        if not sound_path.exists() or sound_path.stat().st_size <= 0:
-            print(f"[CelebrationAudio] Sound file missing or empty: {sound_path}")
+        path_obj = Path(sound_path)
+        if not path_obj.exists() or path_obj.stat().st_size <= 0:
+            print(f"[CelebrationAudio] Sound file missing or empty: {path_obj}")
             return None
-        if sound_path.suffix.lower() == ".mp3":
+        if path_obj.suffix.lower() == ".mp3":
             return None
 
-        url = QUrl.fromLocalFile(str(sound_path.resolve()))
+        url = QUrl.fromLocalFile(str(path_obj.resolve()))
         if not url.isValid() or not url.isLocalFile():
-            print(f"[CelebrationAudio] Invalid local URL for sound: {sound_path}")
+            print(f"[CelebrationAudio] Invalid local URL for sound: {path_obj}")
             return None
 
         effect = QSoundEffect(self)
         effect.setSource(url)
         effect.setVolume(0.85)
-        print(f"[CelebrationAudio] Loaded sound: {sound_path} (loaded={effect.isLoaded()})")
+        if hasattr(effect, "loadedChanged"):
+            effect.loadedChanged.connect(self._on_celebration_effect_loaded)
+        print(f"[CelebrationAudio] Loaded sound: {path_obj} (loaded={effect.isLoaded()})")
         return effect
 
-    def _play_celebration_sound(self) -> None:
-        sound_effect = getattr(self, "_celebration_sound", None)
-        if sound_effect is not None and getattr(sound_effect, "isLoaded", lambda: False)():
-            sound_effect.play()
-            return
+    def _on_celebration_effect_loaded(self):
+        effect = self._celebration_effect
+        if effect is not None and effect.isLoaded() and self._pending_celebration_play:
+            self._pending_celebration_play = False
+            self._play_celebration_sound_when_ready()
 
-        sound_path = getattr(self, "_celebration_sound_path", None)
-        audio_mgr = getattr(self, "audio", None)
-        if sound_path and audio_mgr is not None and hasattr(audio_mgr, "_play_local_mp3"):
-            path_obj = Path(sound_path)
-            if path_obj.exists() and path_obj.stat().st_size > 0:
-                audio_mgr._play_local_mp3(str(path_obj.resolve()))
+    def _play_celebration_sound(self) -> None:
+        effect = self._celebration_effect
+        if effect is not None and effect.source().isValid():
+            if QSoundEffect is not None and effect.status() == QSoundEffect.Error:
+                print("[CelebrationAudio] QSoundEffect error; trying audio fallback.")
+            elif effect.isLoaded():
+                self._pending_celebration_play = False
+                self._play_celebration_sound_when_ready()
+                return
+            else:
+                self._pending_celebration_play = True
                 return
 
-        print("[CelebrationAudio] Skip playback: QSoundEffect invalid.")
+        sound_path = self._celebration_sound_path
+        audio_mgr = getattr(self, "audio", None)
+        if sound_path and audio_mgr is not None:
+            path_obj = Path(sound_path)
+            if path_obj.exists() and path_obj.stat().st_size > 0:
+                if hasattr(audio_mgr, "_play_local_mp3"):
+                    audio_mgr._play_local_mp3(str(path_obj.resolve()))
+                    return
+                if hasattr(audio_mgr, "play_audio"):
+                    audio_mgr.play_audio(path_obj.stem)
+                    return
+
+        print("[CelebrationAudio] Skip playback: no valid celebration sound source.")
 
     def _play_celebration_sound_when_ready(self):
         effect = self._celebration_effect

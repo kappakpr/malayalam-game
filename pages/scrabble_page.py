@@ -465,18 +465,20 @@ class ScrabblePage(QWidget):
         make_translucent_widget(self.words_scroll)
         self._enable_touch_scroll(self.words_scroll)
 
-        words_wrap = QWidget()
-        make_translucent_widget(words_wrap)
-        words_wrap_layout = QVBoxLayout(words_wrap)
-        words_wrap_layout.setContentsMargins(2, 0, 2, 0)
-        words_wrap_layout.setSpacing(0)
+        self._words_wrap = QWidget()
+        make_translucent_widget(self._words_wrap)
+        self._words_wrap_layout = QVBoxLayout(self._words_wrap)
+        self._words_wrap_layout.setContentsMargins(2, 0, 2, 4)
+        self._words_wrap_layout.setSpacing(0)
 
         self.words_lbl = QLabel("Words Made: —")
         self.words_lbl.setFont(QFont(ml_font, 13, QFont.Bold))
-        self.words_lbl.setStyleSheet("color: #1B4332; background: transparent; border: none;")
+        self.words_lbl.setStyleSheet(
+            "color: #1B4332; background: transparent; border: none; padding-bottom: 6px;"
+        )
         self.words_lbl.setWordWrap(True)
-        words_wrap_layout.addWidget(self.words_lbl)
-        self.words_scroll.setWidget(words_wrap)
+        self._words_wrap_layout.addWidget(self.words_lbl)
+        self.words_scroll.setWidget(self._words_wrap)
         words_layout.addWidget(self.words_scroll)
         layout.addWidget(self.words_panel)
 
@@ -502,6 +504,7 @@ class ScrabblePage(QWidget):
         super().showEvent(event)
         self._apply_responsive_banner()
         QTimer.singleShot(0, self._update_cat_arrows)
+        QTimer.singleShot(25, self._scroll_words_to_bottom)
 
     def _scroll_categories(self, delta_px: int):
         hbar = self.cat_scroll.horizontalScrollBar()
@@ -722,6 +725,14 @@ class ScrabblePage(QWidget):
                 btn.setEnabled(not self.rack_used[r_idx])
                 btn.setStyleSheet(self.RACK_TILE_STYLE)
 
+    def _scroll_words_to_bottom(self):
+        if hasattr(self, "_words_wrap") and hasattr(self, "_words_wrap_layout"):
+            self._words_wrap_layout.activate()
+            self._words_wrap.adjustSize()
+            self._words_wrap.setMinimumHeight(self._words_wrap.sizeHint().height())
+        vbar = self.words_scroll.verticalScrollBar()
+        vbar.setValue(vbar.maximum())
+
     def _refresh_words_label(self):
         if not self.scored_words:
             self.words_lbl.setText(f"Words Made: —   |   Scrabble Score: {self.scrabble_points}")
@@ -730,8 +741,9 @@ class ScrabblePage(QWidget):
         self.words_lbl.setText(
             f"Words Made ({len(self.scored_words)}): {joined}   |   Score: {self.scrabble_points}"
         )
-        vbar = self.words_scroll.verticalScrollBar()
-        QTimer.singleShot(0, lambda: vbar.setValue(vbar.maximum()))
+        self.words_lbl.adjustSize()
+        self._scroll_words_to_bottom()
+        QTimer.singleShot(25, self._scroll_words_to_bottom)
 
     def submit_word(self):
         formed = "".join(self.tiles[i] for i in self.active_rack_indices).strip()

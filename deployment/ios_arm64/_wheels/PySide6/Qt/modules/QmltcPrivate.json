@@ -1,0 +1,24 @@
+{
+    "schema_version": 3,
+    "name": "QmltcPrivate",
+    "repository": "qtdeclarative",
+    "version": "6.12.1",
+    "internal": true,
+    "bundle_type": "framework",
+    "platforms": [
+        {
+            "name": "iOS",
+            "variant": "iphoneos",
+            "version": null,
+            "compiler_id": "AppleClang",
+            "compiler_version": "17.0.0.17000319",
+            "targets": [
+                {
+                    "static": true,
+                    "architecture": "arm64",
+                    "abi": "arm64-little_endian-lp64"
+                }
+            ]
+        }
+    ]
+}

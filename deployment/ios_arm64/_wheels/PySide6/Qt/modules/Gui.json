@@ -1,0 +1,28 @@
+{
+    "schema_version": 3,
+    "name": "Gui",
+    "repository": "qtbase",
+    "version": "6.12.1",
+    "plugin_types": ["accessiblebridge", "platforms", "platforms/darwin", "xcbglintegrations", "platformthemes", "platforminputcontexts", "generic", "iconengines", "imageformats", "egldeviceintegrations", "wayland-graphics-integration-client", "wayland-decoration-client", "wayland-shell-integration"],
+    "bundle_type": "framework",
+    "qpa": {
+        "platforms": ["ios"],
+        "default_platform": "ios"
+    },
+    "platforms": [
+        {
+            "name": "iOS",
+            "variant": "iphoneos",
+            "version": null,
+            "compiler_id": "AppleClang",
+            "compiler_version": "17.0.0.17000319",
+            "targets": [
+                {
+                    "static": true,
+                    "architecture": "arm64",
+                    "abi": "arm64-little_endian-lp64"
+                }
+            ]
+        }
+    ]
+}

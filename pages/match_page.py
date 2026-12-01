@@ -18,11 +18,29 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
 
 from ui_styles import make_translucent_widget, style_frosted_panel
+
+
+def _mask_dots(text: str, dot_char: str = "•") -> str:
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return dot_char * 5
+    return "".join(" " if ch.isspace() else dot_char for ch in cleaned)
+
+
+def _clear_layout_items(layout):
+    while layout.count():
+        item = layout.takeAt(0)
+        widget = item.widget()
+        if widget is not None:
+            widget.setParent(None)
+        elif item.layout() is not None:
+            _clear_layout_items(item.layout())
 
 
 class MatchPage(QWidget):
@@ -34,7 +52,7 @@ class MatchPage(QWidget):
             color: #1B4332;
             border: 2px solid #1B4332;
             border-radius: 12px;
-            padding: 6px 14px;
+            padding: 6px 12px;
             font-size: 13px;
             font-weight: bold;
         }
@@ -46,7 +64,7 @@ class MatchPage(QWidget):
             color: #2D6A4F;
             border: 2px solid #95D5B2;
             border-radius: 12px;
-            padding: 6px 14px;
+            padding: 6px 12px;
             font-size: 13px;
             font-weight: bold;
         }
@@ -81,10 +99,13 @@ class MatchPage(QWidget):
         self.current_target = None
         self.current_choices: list[dict] = []
         self._prompt_hovered = False
+        self._card_hovered: list[bool] = [False, False, False, False]
+        self._banner_is_narrow: bool | None = None
         self.cat_buttons: dict[str, QPushButton] = {}
 
         make_translucent_widget(self)
         self._build_ui()
+        self._sync_responsive_layout()
 
     def _vocab_items(self) -> list[dict]:
         return getattr(self.window, "vocab_items", [])
@@ -179,80 +200,126 @@ class MatchPage(QWidget):
         cat_row.addWidget(self.cat_right_btn)
         layout.addLayout(cat_row)
 
-        banner = QFrame()
-        style_frosted_panel(banner, object_name="MatchBanner", alpha=125, radius=18)
-        banner_layout = QHBoxLayout(banner)
-        banner_layout.setContentsMargins(20, 12, 20, 12)
+        self.banner = QFrame()
+        style_frosted_panel(self.banner, object_name="MatchBanner", alpha=125, radius=18)
+        self.banner_layout = QVBoxLayout(self.banner)
+        self.banner_layout.setContentsMargins(14, 10, 14, 10)
+        self.banner_layout.setSpacing(8)
 
         self.prompt_lbl = QLabel("Find: ...")
-        self.prompt_lbl.setFont(QFont(ml_font, 24, QFont.Bold))
+        self.prompt_lbl.setFont(QFont(ml_font, 22, QFont.Bold))
         self.prompt_lbl.setStyleSheet("color: #1B4332; background: transparent; border: none;")
+        self.prompt_lbl.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.prompt_lbl.setAttribute(Qt.WA_Hover, True)
         self.prompt_lbl.installEventFilter(self)
 
-        hear_btn = QPushButton("🔊 Hear Word")
-        hear_btn.setObjectName("ActionBtn")
-        hear_btn.setMinimumSize(170, 44)
-        hear_btn.setStyleSheet("""
+        self.hear_btn = QPushButton("🔊 Hear Word")
+        self.hear_btn.setObjectName("ActionBtn")
+        self.hear_btn.setMinimumHeight(40)
+        self.hear_btn.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        self.hear_btn.setStyleSheet("""
             QPushButton#ActionBtn {
                 background-color: #FF8C42;
                 color: #FFFFFF;
                 border: none;
                 border-radius: 12px;
-                padding: 10px 18px;
-                font-size: 15px;
+                padding: 8px 12px;
+                font-size: 14px;
                 font-weight: bold;
             }
             QPushButton#ActionBtn:hover {
                 background-color: #F27424;
                 color: #FFFFFF;
             }
+            QPushButton#ActionBtn:pressed {
+                background-color: #D96318;
+                color: #FFFFFF;
+            }
         """)
-        hear_btn.clicked.connect(
+        self.hear_btn.clicked.connect(
             lambda: self.window.play_audio(self.current_target["id"]) if self.current_target else None
         )
 
-        banner_layout.addWidget(self.prompt_lbl)
-        banner_layout.addStretch()
-        banner_layout.addWidget(hear_btn)
-        layout.addWidget(banner)
+        self.next_btn = QPushButton("➡️ Next Word")
+        self.next_btn.setObjectName("NextWordBtn")
+        self.next_btn.setMinimumHeight(40)
+        self.next_btn.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        self.next_btn.setStyleSheet("""
+            QPushButton#NextWordBtn {
+                background-color: #2D6A4F;
+                color: #FFFFFF;
+                border: none;
+                border-radius: 12px;
+                padding: 8px 12px;
+                font-size: 14px;
+                font-weight: bold;
+            }
+            QPushButton#NextWordBtn:hover {
+                background-color: #1B4332;
+                color: #FFFFFF;
+            }
+            QPushButton#NextWordBtn:pressed {
+                background-color: #143326;
+                color: #FFFFFF;
+            }
+        """)
+        self.next_btn.clicked.connect(self.next_round)
+
+        self._banner_wide_row = QHBoxLayout()
+        self._banner_wide_row.setContentsMargins(0, 0, 0, 0)
+        self._banner_wide_row.setSpacing(10)
+
+        self._banner_narrow_col = QVBoxLayout()
+        self._banner_narrow_col.setContentsMargins(0, 0, 0, 0)
+        self._banner_narrow_col.setSpacing(8)
+
+        self._banner_btn_row = QHBoxLayout()
+        self._banner_btn_row.setContentsMargins(0, 0, 0, 0)
+        self._banner_btn_row.setSpacing(8)
+
+        self.banner_layout.addLayout(self._banner_wide_row)
+        self.banner_layout.addLayout(self._banner_narrow_col)
+        layout.addWidget(self.banner)
 
         grid_wrapper = QHBoxLayout()
+        grid_wrapper.setContentsMargins(0, 0, 0, 0)
         grid_wrapper.addStretch(1)
 
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(18)
-        grid.setVerticalSpacing(12)
+        self.card_grid = QGridLayout()
+        self.card_grid.setHorizontalSpacing(12)
+        self.card_grid.setVerticalSpacing(10)
         self.card_buttons: list[QPushButton] = []
         self.card_widgets: list[tuple[QLabel, QLabel, QLabel]] = []
 
         for idx in range(4):
             btn = QPushButton()
             btn.setObjectName("WordCard")
-            btn.setFixedSize(360, 160)
+            btn.setMinimumSize(140, 105)
             btn.setStyleSheet(self.WORD_CARD_STYLE)
+            btn.setAttribute(Qt.WA_Hover, True)
+            btn.installEventFilter(self)
             btn.clicked.connect(lambda checked=False, i=idx: self.check_answer(i))
 
             card_layout = QVBoxLayout(btn)
-            card_layout.setContentsMargins(14, 10, 14, 10)
-            card_layout.setSpacing(4)
+            card_layout.setContentsMargins(10, 8, 10, 8)
+            card_layout.setSpacing(3)
             card_layout.setAlignment(Qt.AlignCenter)
 
             emoji_lbl = QLabel()
             emoji_lbl.setAlignment(Qt.AlignCenter)
-            emoji_lbl.setStyleSheet("font-size: 30px; background: transparent; border: none;")
+            emoji_lbl.setStyleSheet("font-size: 26px; background: transparent; border: none;")
             emoji_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
 
             ml_lbl = QLabel()
             ml_lbl.setAlignment(Qt.AlignCenter)
-            ml_lbl.setFont(QFont(ml_font, 28, QFont.Bold))
+            ml_lbl.setFont(QFont(ml_font, 22, QFont.Bold))
             ml_lbl.setStyleSheet("color: #1B4332; background: transparent; border: none;")
             ml_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
 
             en_lbl = QLabel()
             en_lbl.setAlignment(Qt.AlignCenter)
             en_lbl.setStyleSheet(
-                "font-size: 15px; font-weight: bold; color: #2D6A4F; "
+                "font-size: 13px; font-weight: bold; color: #2D6A4F; "
                 "background: transparent; border: none;"
             )
             en_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
@@ -261,21 +328,92 @@ class MatchPage(QWidget):
             card_layout.addWidget(ml_lbl)
             card_layout.addWidget(en_lbl)
 
-            grid.addWidget(btn, idx // 2, idx % 2)
+            self.card_grid.addWidget(btn, idx // 2, idx % 2)
             self.card_buttons.append(btn)
             self.card_widgets.append((emoji_lbl, ml_lbl, en_lbl))
 
-        grid_wrapper.addLayout(grid)
+        grid_wrapper.addLayout(self.card_grid)
         grid_wrapper.addStretch(1)
-        layout.addLayout(grid_wrapper)
+        layout.addLayout(grid_wrapper, stretch=1)
 
         self.feedback_lbl = QLabel("Tap the matching picture card!")
         self.feedback_lbl.setAlignment(Qt.AlignCenter)
+        self.feedback_lbl.setWordWrap(True)
         self.feedback_lbl.setAttribute(Qt.WA_TranslucentBackground, True)
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 16px; font-weight: bold; color: #1B4332; background: transparent;"
         )
         layout.addWidget(self.feedback_lbl)
+
+    def _sync_responsive_layout(self):
+        current_w = self.width() if self.width() > 0 else 390
+        current_h = self.height() if self.height() > 0 else 760
+        narrow = current_w < 540
+
+        if narrow != self._banner_is_narrow:
+            self._banner_is_narrow = narrow
+            _clear_layout_items(self._banner_wide_row)
+            _clear_layout_items(self._banner_narrow_col)
+            _clear_layout_items(self._banner_btn_row)
+
+            self.prompt_lbl.setFont(
+                QFont(self.window.ml_font_family, 18 if narrow else 24, QFont.Bold)
+            )
+            if narrow:
+                self.hear_btn.setText("🔊 Hear")
+                self.next_btn.setText("➡️ Next")
+                self.hear_btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+                self.next_btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+                self._banner_btn_row.addWidget(self.hear_btn, 1)
+                self._banner_btn_row.addWidget(self.next_btn, 1)
+                self._banner_narrow_col.addWidget(self.prompt_lbl)
+                self._banner_narrow_col.addLayout(self._banner_btn_row)
+            else:
+                self.hear_btn.setText("🔊 Hear Word")
+                self.next_btn.setText("➡️ Next Word")
+                self.hear_btn.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+                self.next_btn.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+                self._banner_wide_row.addWidget(self.prompt_lbl)
+                self._banner_wide_row.addStretch(1)
+                self._banner_wide_row.addWidget(self.hear_btn)
+                self._banner_wide_row.addWidget(self.next_btn)
+
+        h_gap = 10 if narrow else 18
+        v_gap = 10 if narrow else 12
+        self.card_grid.setHorizontalSpacing(h_gap)
+        self.card_grid.setVerticalSpacing(v_gap)
+
+        avail_w = max(280, current_w - 24)
+        card_w = max(135, min(360, (avail_w - h_gap) // 2))
+
+        banner_h = 104 if narrow else 68
+        reserved_h = 42 + banner_h + 44 + (v_gap * 3)
+        avail_h = max(220, current_h - reserved_h)
+        card_h = max(100, min(160, avail_h // 2))
+
+        ml_size = 20 if card_w < 175 else 28
+        emoji_size = 24 if card_h < 120 else 30
+        for btn, (emoji_lbl, ml_lbl, _) in zip(self.card_buttons, self.card_widgets):
+            btn.setFixedSize(card_w, card_h)
+            emoji_lbl.setStyleSheet(f"font-size: {emoji_size}px; background: transparent; border: none;")
+            ml_lbl.setFont(QFont(self.window.ml_font_family, ml_size, QFont.Bold))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._sync_responsive_layout()
+
+    def _sync_card_english_label(self, idx: int):
+        if idx < 0 or idx >= len(self.card_widgets):
+            return
+        _, _, en_lbl = self.card_widgets[idx]
+        if idx >= len(self.current_choices):
+            en_lbl.setText("")
+            return
+        en_text = self.current_choices[idx].get("en", "")
+        if self._card_hovered[idx]:
+            en_lbl.setText(en_text)
+        else:
+            en_lbl.setText(_mask_dots(en_text))
 
     def eventFilter(self, obj, event):
         if obj is self.prompt_lbl:
@@ -285,10 +423,19 @@ class MatchPage(QWidget):
             elif event.type() == QEvent.Leave:
                 self._prompt_hovered = False
                 self._update_prompt_display(False)
+        elif obj in self.card_buttons:
+            idx = self.card_buttons.index(obj)
+            if event.type() == QEvent.Enter:
+                self._card_hovered[idx] = True
+                self._sync_card_english_label(idx)
+            elif event.type() == QEvent.Leave:
+                self._card_hovered[idx] = False
+                self._sync_card_english_label(idx)
         return super().eventFilter(obj, event)
 
     def showEvent(self, event):
         super().showEvent(event)
+        self._sync_responsive_layout()
         QTimer.singleShot(0, self._update_cat_arrows)
 
     def _scroll_categories(self, delta_px: int):
@@ -348,28 +495,40 @@ class MatchPage(QWidget):
             else [w for w in items if w["cat"] == self.selected_category]
         )
         if not pool:
+            self.current_target = None
+            self.current_choices = []
+            self.prompt_lbl.setText("Find: —")
+            self.feedback_lbl.setText("No words available. Tap Reset CSV or Reload CSV.")
+            for emoji_lbl, ml_lbl, en_lbl in self.card_widgets:
+                emoji_lbl.setText("")
+                ml_lbl.setText("")
+                en_lbl.setText("")
+            for btn in self.card_buttons:
+                btn.setEnabled(False)
             return
+
         choices = random.sample(pool, min(4, len(pool)))
         self.current_target = random.choice(choices)
         self.current_choices = choices
+        self._card_hovered = [False, False, False, False]
 
         self._update_prompt_display(self._prompt_hovered)
         self.feedback_lbl.setText("Tap the matching card!")
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 16px; font-weight: bold; color: #1B4332; background: transparent;"
         )
 
-        for idx, ((emoji_lbl, ml_lbl, en_lbl), btn) in enumerate(zip(self.card_widgets, self.card_buttons)):
+        for idx, ((emoji_lbl, ml_lbl, _), btn) in enumerate(zip(self.card_widgets, self.card_buttons)):
             if idx < len(choices):
                 item = choices[idx]
                 emoji_lbl.setText(item["emoji"])
                 ml_lbl.setText(item["ml"])
-                en_lbl.setText(item["en"])
+                self._sync_card_english_label(idx)
                 btn.setEnabled(True)
             else:
                 emoji_lbl.setText("")
                 ml_lbl.setText("")
-                en_lbl.setText("")
+                self._sync_card_english_label(idx)
                 btn.setEnabled(False)
 
         self.window.play_audio(self.current_target["id"])
@@ -382,13 +541,13 @@ class MatchPage(QWidget):
             self.window.add_stars(1)
             self.feedback_lbl.setText(f"🎉 ശരിയാണ്! (Correct!)  {chosen['ml']} = {chosen['en']}")
             self.feedback_lbl.setStyleSheet(
-                "font-size: 18px; font-weight: bold; color: #1B7A43; background: transparent;"
+                "font-size: 17px; font-weight: bold; color: #1B7A43; background: transparent;"
             )
             self.next_round()
         else:
             self.feedback_lbl.setText(f"Try again! That was {chosen['ml']} ({chosen['en']}).")
             self.feedback_lbl.setStyleSheet(
-                "font-size: 17px; font-weight: bold; color: #D9534F; background: transparent;"
+                "font-size: 16px; font-weight: bold; color: #D9534F; background: transparent;"
             )
             self.window.play_audio(
                 chosen["id"],
@@ -398,5 +557,5 @@ class MatchPage(QWidget):
     def show_reloaded_feedback(self):
         self.feedback_lbl.setText("🔄 Reloaded CSV data.")
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 16px; font-weight: bold; color: #1B4332; background: transparent;"
         )

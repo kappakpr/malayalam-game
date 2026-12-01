@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -95,8 +96,8 @@ class BuilderPage(QWidget):
             color: #2D6A4F;
             border: 2px dashed rgba(64, 145, 108, 195);
             border-radius: 14px;
-            min-width: 66px;
-            min-height: 68px;
+            min-width: 56px;
+            min-height: 60px;
         }
         QPushButton#BuilderSlot:hover {
             background-color: rgba(244, 251, 247, 195);
@@ -110,8 +111,8 @@ class BuilderPage(QWidget):
             color: #1B4332;
             border: 2px solid #2D6A4F;
             border-radius: 14px;
-            min-width: 66px;
-            min-height: 68px;
+            min-width: 56px;
+            min-height: 60px;
         }
         QPushButton#BuilderSlot:hover {
             background-color: #FFF3E6;
@@ -127,8 +128,8 @@ class BuilderPage(QWidget):
             color: #1B4332;
             border: 2px solid #95D5B2;
             border-radius: 14px;
-            min-width: 68px;
-            min-height: 70px;
+            min-width: 56px;
+            min-height: 62px;
         }
         QPushButton#BuilderTile:hover {
             background-color: #E8F8F0;
@@ -182,6 +183,38 @@ class BuilderPage(QWidget):
         btn.setChecked(is_selected)
         btn.setStyleSheet(self.CAT_SELECTED_STYLE if is_selected else self.CAT_UNSELECTED_STYLE)
         btn.update()
+
+    def _apply_responsive_banner(self):
+        if not hasattr(self, "_banner_layout") or not hasattr(self, "_banner_btn_row"):
+            return
+        narrow = self.width() > 0 and self.width() < 640
+        while self._banner_layout.count():
+            item = self._banner_layout.takeAt(0)
+            if item.widget():
+                self._banner_layout.removeWidget(item.widget())
+            elif item.layout():
+                self._banner_layout.removeItem(item.layout())
+        while self._banner_btn_row.count():
+            item = self._banner_btn_row.takeAt(0)
+            if item.widget():
+                self._banner_btn_row.removeWidget(item.widget())
+
+        self.prompt_lbl.setFont(
+            QFont(self.window.ml_font_family, 15 if narrow else 19, QFont.Bold)
+        )
+        self.prompt_lbl.setMinimumHeight(42 if narrow else 34)
+        for btn in (self.hear_btn, self.reset_btn, self.skip_btn):
+            btn.setMinimumHeight(36 if narrow else 42)
+            self._banner_btn_row.addWidget(btn)
+
+        if narrow:
+            self._banner_layout.setContentsMargins(14, 14, 14, 12)
+            self._banner_layout.addWidget(self.prompt_lbl)
+            self._banner_layout.addLayout(self._banner_btn_row)
+        else:
+            self._banner_layout.setContentsMargins(20, 14, 20, 14)
+            self._banner_layout.addWidget(self.prompt_lbl, stretch=1)
+            self._banner_layout.addLayout(self._banner_btn_row)
 
     def _build_ui(self):
         ml_font = self.window.ml_font_family
@@ -263,24 +296,31 @@ class BuilderPage(QWidget):
         # Frosted prompt & action banner
         banner = QFrame()
         style_frosted_panel(banner, object_name="BuilderBanner", alpha=125, radius=18)
-        banner_layout = QHBoxLayout(banner)
-        banner_layout.setContentsMargins(20, 12, 20, 12)
+        self._banner_layout = QVBoxLayout(banner)
+        self._banner_layout.setContentsMargins(14, 14, 14, 12)
+        self._banner_layout.setSpacing(8)
 
         self.prompt_lbl = QLabel("വാക്കുകൾ കണ്ടെത്താമോ  •  Build: ...")
-        self.prompt_lbl.setFont(QFont(ml_font, 21, QFont.Bold))
+        self.prompt_lbl.setFont(QFont(ml_font, 15, QFont.Bold))
+        self.prompt_lbl.setMinimumHeight(42)
         self.prompt_lbl.setStyleSheet("color: #1B4332; background: transparent; border: none;")
+        self.prompt_lbl.setWordWrap(True)
 
-        hear_btn = QPushButton("🔊 Hear Word")
-        hear_btn.setObjectName("ActionBtn")
-        hear_btn.setMinimumSize(155, 42)
-        hear_btn.setStyleSheet("""
+        self._banner_btn_row = QHBoxLayout()
+        self._banner_btn_row.setSpacing(8)
+
+        self.hear_btn = QPushButton("🔊 Hear")
+        self.hear_btn.setObjectName("ActionBtn")
+        self.hear_btn.setMinimumHeight(36)
+        self.hear_btn.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        self.hear_btn.setStyleSheet("""
             QPushButton#ActionBtn {
                 background-color: #FF8C42;
                 color: #FFFFFF;
                 border: none;
                 border-radius: 12px;
-                padding: 8px 16px;
-                font-size: 14px;
+                padding: 6px 12px;
+                font-size: 13px;
                 font-weight: bold;
             }
             QPushButton#ActionBtn:hover {
@@ -288,23 +328,24 @@ class BuilderPage(QWidget):
                 color: #FFFFFF;
             }
         """)
-        hear_btn.clicked.connect(
+        self.hear_btn.clicked.connect(
             lambda: self.window.play_audio(self.current_target["id"])
             if self.current_target and self.current_target.get("id")
             else None
         )
 
-        reset_btn = QPushButton("↩ Clear")
-        reset_btn.setObjectName("ClearBtn")
-        reset_btn.setMinimumSize(105, 42)
-        reset_btn.setStyleSheet("""
+        self.reset_btn = QPushButton("↩ Clear")
+        self.reset_btn.setObjectName("ClearBtn")
+        self.reset_btn.setMinimumHeight(36)
+        self.reset_btn.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        self.reset_btn.setStyleSheet("""
             QPushButton#ClearBtn {
                 background-color: rgba(255, 255, 255, 225);
                 color: #1B4332;
                 border: 2px solid #95D5B2;
                 border-radius: 12px;
-                padding: 8px 14px;
-                font-size: 14px;
+                padding: 6px 12px;
+                font-size: 13px;
                 font-weight: bold;
             }
             QPushButton#ClearBtn:hover {
@@ -312,19 +353,20 @@ class BuilderPage(QWidget):
                 border-color: #40916C;
             }
         """)
-        reset_btn.clicked.connect(self.clear_word)
+        self.reset_btn.clicked.connect(self.clear_word)
 
-        skip_btn = QPushButton("Next Word ▶")
-        skip_btn.setObjectName("NextBtn")
-        skip_btn.setMinimumSize(120, 42)
-        skip_btn.setStyleSheet("""
+        self.skip_btn = QPushButton("Next ▶")
+        self.skip_btn.setObjectName("NextBtn")
+        self.skip_btn.setMinimumHeight(36)
+        self.skip_btn.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+        self.skip_btn.setStyleSheet("""
             QPushButton#NextBtn {
                 background-color: rgba(232, 248, 240, 235);
                 color: #1B4332;
                 border: 2px solid #40916C;
                 border-radius: 12px;
-                padding: 8px 14px;
-                font-size: 14px;
+                padding: 6px 12px;
+                font-size: 13px;
                 font-weight: bold;
             }
             QPushButton#NextBtn:hover {
@@ -332,42 +374,56 @@ class BuilderPage(QWidget):
                 border-color: #1B4332;
             }
         """)
-        skip_btn.clicked.connect(self.next_round)
+        self.skip_btn.clicked.connect(self.next_round)
 
-        banner_layout.addWidget(self.prompt_lbl)
-        banner_layout.addStretch()
-        banner_layout.addWidget(hear_btn)
-        banner_layout.addWidget(reset_btn)
-        banner_layout.addWidget(skip_btn)
+        self._apply_responsive_banner()
         layout.addWidget(banner)
 
-        # Target slots strip (transparent over star backdrop)
+        # Scrollable target slots strip
+        self.slots_scroll = QScrollArea()
+        self.slots_scroll.setWidgetResizable(True)
+        self.slots_scroll.setFixedHeight(78)
+        self.slots_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.slots_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.slots_scroll.setFrameShape(QFrame.NoFrame)
+        make_translucent_widget(self.slots_scroll)
+
         slots_wrap = QWidget()
         make_translucent_widget(slots_wrap)
         self.slots_layout = QHBoxLayout(slots_wrap)
-        self.slots_layout.setContentsMargins(8, 8, 8, 8)
-        self.slots_layout.setSpacing(10)
-        self.slots_layout.setAlignment(Qt.AlignCenter)
-        layout.addWidget(slots_wrap)
+        self.slots_layout.setContentsMargins(4, 4, 6, 4)
+        self.slots_layout.setSpacing(8)
+        self.slots_layout.setAlignment(Qt.AlignLeft)
+        self.slots_scroll.setWidget(slots_wrap)
+        layout.addWidget(self.slots_scroll)
 
-        # Syllable/letter tile pool strip (transparent over star backdrop)
+        # Scrollable syllable/letter tile pool strip
+        self.pool_scroll = QScrollArea()
+        self.pool_scroll.setWidgetResizable(True)
+        self.pool_scroll.setFixedHeight(82)
+        self.pool_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.pool_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.pool_scroll.setFrameShape(QFrame.NoFrame)
+        make_translucent_widget(self.pool_scroll)
+
         pool_wrap = QWidget()
         make_translucent_widget(pool_wrap)
         self.pool_layout = QHBoxLayout(pool_wrap)
-        self.pool_layout.setContentsMargins(8, 8, 8, 8)
-        self.pool_layout.setSpacing(10)
-        self.pool_layout.setAlignment(Qt.AlignCenter)
-        layout.addWidget(pool_wrap)
+        self.pool_layout.setContentsMargins(4, 4, 6, 4)
+        self.pool_layout.setSpacing(8)
+        self.pool_layout.setAlignment(Qt.AlignLeft)
+        self.pool_scroll.setWidget(pool_wrap)
+        layout.addWidget(self.pool_scroll)
 
         # Frosted "Completed Words" shelf
         self.built_panel = QFrame()
         style_frosted_panel(self.built_panel, object_name="BuiltShelf", alpha=115, radius=16)
         built_layout = QHBoxLayout(self.built_panel)
-        built_layout.setContentsMargins(16, 10, 16, 10)
+        built_layout.setContentsMargins(14, 8, 14, 8)
         built_layout.setSpacing(10)
 
         self.built_lbl = QLabel("Completed Words: —")
-        self.built_lbl.setFont(QFont(ml_font, 15, QFont.Bold))
+        self.built_lbl.setFont(QFont(ml_font, 14, QFont.Bold))
         self.built_lbl.setStyleSheet("color: #1B4332; background: transparent; border: none;")
         self.built_lbl.setWordWrap(True)
         built_layout.addWidget(self.built_lbl)
@@ -378,14 +434,20 @@ class BuilderPage(QWidget):
         # Feedback line
         self.feedback_lbl = QLabel("Tap Malayalam tiles to build the word!")
         self.feedback_lbl.setAlignment(Qt.AlignCenter)
+        self.feedback_lbl.setWordWrap(True)
         self.feedback_lbl.setAttribute(Qt.WA_TranslucentBackground, True)
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 16px; font-weight: bold; color: #1B4332; background: transparent;"
         )
         layout.addWidget(self.feedback_lbl)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._apply_responsive_banner()
+
     def showEvent(self, event):
         super().showEvent(event)
+        self._apply_responsive_banner()
         QTimer.singleShot(0, self._update_cat_arrows)
 
     def _scroll_categories(self, delta_px: int):
@@ -469,7 +531,7 @@ class BuilderPage(QWidget):
         self.prompt_lbl.setText(f"വാക്കുകൾ കണ്ടെത്താമോ  •  {emoji}  {en}".strip())
         self.feedback_lbl.setText("Tap tiles from below to fill each slot!")
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 16px; font-weight: bold; color: #1B4332; background: transparent;"
         )
 
         self._rebuild_board()
@@ -515,19 +577,25 @@ class BuilderPage(QWidget):
         for s_idx in range(len(self.slot_to_pool)):
             slot_btn = QPushButton("")
             slot_btn.setObjectName("BuilderSlot")
-            slot_btn.setFont(QFont(ml_font, 26, QFont.Bold))
+            slot_btn.setFont(QFont(ml_font, 22, QFont.Bold))
             slot_btn.clicked.connect(lambda checked=False, i=s_idx: self._on_slot_clicked(i))
             self.slots_layout.addWidget(slot_btn)
             self.slot_buttons.append(slot_btn)
+        if len(self.slot_buttons) <= 4:
+            self.slots_layout.addStretch(1)
 
         for p_idx, unit in enumerate(self.pool_units):
             tile_btn = QPushButton(unit)
             tile_btn.setObjectName("BuilderTile")
-            tile_btn.setFont(QFont(ml_font, 26, QFont.Bold))
+            tile_btn.setFont(QFont(ml_font, 22, QFont.Bold))
             tile_btn.clicked.connect(lambda checked=False, i=p_idx: self._on_pool_clicked(i))
             self.pool_layout.addWidget(tile_btn)
             self.pool_buttons.append(tile_btn)
+        if len(self.pool_buttons) <= 4:
+            self.pool_layout.addStretch(1)
 
+        self.slots_scroll.horizontalScrollBar().setValue(0)
+        self.pool_scroll.horizontalScrollBar().setValue(0)
         self._refresh_visuals()
 
     def _on_pool_clicked(self, pool_idx: int):
@@ -554,7 +622,7 @@ class BuilderPage(QWidget):
         self._refresh_visuals()
         self.feedback_lbl.setText("Tap tiles from below to fill each slot!")
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 16px; font-weight: bold; color: #1B4332; background: transparent;"
         )
 
     def clear_word(self):
@@ -563,7 +631,7 @@ class BuilderPage(QWidget):
         self._refresh_visuals()
         self.feedback_lbl.setText("Cleared! Try building the word again.")
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 16px; font-weight: bold; color: #1B4332; background: transparent;"
         )
 
     def _refresh_visuals(self):
@@ -595,20 +663,20 @@ class BuilderPage(QWidget):
             self.window.add_stars(1)
             self.feedback_lbl.setText(f"🎉 ശരിയാണ്! (Correct!)  {ml} = {en}")
             self.feedback_lbl.setStyleSheet(
-                "font-size: 18px; font-weight: bold; color: #1B7A43; background: transparent;"
+                "font-size: 17px; font-weight: bold; color: #1B7A43; background: transparent;"
             )
             self.puzzle_index += 1
             QTimer.singleShot(900, self.load_puzzle)
         else:
             self.feedback_lbl.setText("Not quite! Tap a filled slot to swap or press Clear.")
             self.feedback_lbl.setStyleSheet(
-                "font-size: 17px; font-weight: bold; color: #D9534F; background: transparent;"
+                "font-size: 16px; font-weight: bold; color: #D9534F; background: transparent;"
             )
 
     def show_reloaded_feedback(self):
         self.feedback_lbl.setText("🔄 Reloaded CSV data.")
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 16px; font-weight: bold; color: #1B4332; background: transparent;"
         )
 
 

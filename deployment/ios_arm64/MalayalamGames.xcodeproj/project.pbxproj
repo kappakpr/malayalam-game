@@ -1,0 +1,593 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000002 /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000001 /* main.mm */; };
+		000000000000000000000004 /* Python.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* Python.xcframework */; };
+		000000000000000000000005 /* Python.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* Python.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		000000000000000000000007 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000006 /* IOKit.framework */; };
+		000000000000000000000009 /* CoreFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000008 /* CoreFoundation.framework */; };
+		00000000000000000000000B /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000A /* Foundation.framework */; };
+		00000000000000000000000D /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000C /* UniformTypeIdentifiers.framework */; };
+		00000000000000000000000F /* MobileCoreServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000E /* MobileCoreServices.framework */; };
+		000000000000000000000011 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000010 /* UIKit.framework */; };
+		000000000000000000000013 /* OpenGLES.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000012 /* OpenGLES.framework */; };
+		000000000000000000000015 /* ImageIO.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000014 /* ImageIO.framework */; };
+		000000000000000000000017 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000016 /* CoreGraphics.framework */; };
+		000000000000000000000019 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000018 /* QuartzCore.framework */; };
+		00000000000000000000001B /* CoreText.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001A /* CoreText.framework */; };
+		00000000000000000000001D /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001C /* Metal.framework */; };
+		00000000000000000000001F /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001E /* AudioToolbox.framework */; };
+		000000000000000000000021 /* Photos.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000020 /* Photos.framework */; };
+		000000000000000000000023 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000022 /* AVFoundation.framework */; };
+		000000000000000000000025 /* CoreBluetooth.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000024 /* CoreBluetooth.framework */; };
+		000000000000000000000027 /* Contacts.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000026 /* Contacts.framework */; };
+		000000000000000000000029 /* EventKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000028 /* EventKit.framework */; };
+		00000000000000000000002B /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002A /* CoreLocation.framework */; };
+		00000000000000000000002D /* QtCore in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002C /* QtCore */; };
+		00000000000000000000002F /* QtGui in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002E /* QtGui */; };
+		000000000000000000000031 /* QtWidgets in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000030 /* QtWidgets */; };
+		000000000000000000000033 /* QtOpenGL in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000032 /* QtOpenGL */; };
+		000000000000000000000035 /* QtSvg in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000034 /* QtSvg */; };
+		000000000000000000000037 /* libqios.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000036 /* libqios.a */; };
+		000000000000000000000039 /* libqgif.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000038 /* libqgif.a */; };
+		00000000000000000000003B /* libqico.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003A /* libqico.a */; };
+		00000000000000000000003D /* libqjpeg.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003C /* libqjpeg.a */; };
+		00000000000000000000003F /* libqsvg.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003E /* libqsvg.a */; };
+		000000000000000000000041 /* libqsvgicon.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000040 /* libqsvgicon.a */; };
+		000000000000000000000043 /* libqdarwincamerapermission.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000042 /* libqdarwincamerapermission.a */; };
+		000000000000000000000045 /* libqdarwinmicrophonepermission.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000044 /* libqdarwinmicrophonepermission.a */; };
+		000000000000000000000047 /* libqdarwinbluetoothpermission.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000046 /* libqdarwinbluetoothpermission.a */; };
+		000000000000000000000049 /* libqdarwincontactspermission.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000048 /* libqdarwincontactspermission.a */; };
+		00000000000000000000004B /* libqdarwincalendarpermission.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004A /* libqdarwincalendarpermission.a */; };
+		00000000000000000000004D /* libqdarwinlocationpermission.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004C /* libqdarwinlocationpermission.a */; };
+		00000000000000000000004F /* libQt6BundledPcre2.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004E /* libQt6BundledPcre2.a */; };
+		000000000000000000000051 /* libQt6BundledHarfbuzz.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000050 /* libQt6BundledHarfbuzz.a */; };
+		000000000000000000000053 /* libQt6BundledFreetype.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000052 /* libQt6BundledFreetype.a */; };
+		000000000000000000000055 /* libQt6BundledLibpng.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000054 /* libQt6BundledLibpng.a */; };
+		000000000000000000000057 /* libQt6BundledLibjpeg.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000056 /* libQt6BundledLibjpeg.a */; };
+		000000000000000000000059 /* qrc_qpdf_init.cpp.o in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000058 /* qrc_qpdf_init.cpp.o */; };
+		00000000000000000000005B /* qrc_gui_shaders_init.cpp.o in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000005A /* qrc_gui_shaders_init.cpp.o */; };
+		00000000000000000000005D /* qrc_qstyle_init.cpp.o in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000005C /* qrc_qstyle_init.cpp.o */; };
+		00000000000000000000005F /* qrc_qstyle1_init.cpp.o in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000005E /* qrc_qstyle1_init.cpp.o */; };
+		000000000000000000000061 /* qrc_qstyle_fusion_init.cpp.o in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000060 /* qrc_qstyle_fusion_init.cpp.o */; };
+		000000000000000000000063 /* qrc_qmessagebox_init.cpp.o in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000062 /* qrc_qmessagebox_init.cpp.o */; };
+		000000000000000000000065 /* libQt6EntryPoint.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000064 /* libQt6EntryPoint.a */; };
+		000000000000000000000067 /* libQtCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* libQtCore.a */; };
+		000000000000000000000069 /* libQtGui.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000068 /* libQtGui.a */; };
+		00000000000000000000006B /* libQtWidgets.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006A /* libQtWidgets.a */; };
+		00000000000000000000006D /* libQtOpenGL.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006C /* libQtOpenGL.a */; };
+		00000000000000000000006F /* libQtSvg.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006E /* libQtSvg.a */; };
+		000000000000000000000071 /* libshiboken6.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000070 /* libshiboken6.a */; };
+		000000000000000000000073 /* Shiboken.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000072 /* Shiboken.a */; };
+		000000000000000000000075 /* libpyside6.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 000000000000000000000074 /* libpyside6.a */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		00000000000000000000007D /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				000000000000000000000005 /* Python.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000001 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
+		000000000000000000000003 /* Python.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Python.xcframework; path = "/Users/melo/.pyside6_ios/Python-iOS/3.15.0rc2/Python.xcframework"; sourceTree = "<group>"; };
+		000000000000000000000006 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
+		000000000000000000000008 /* CoreFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreFoundation.framework; path = System/Library/Frameworks/CoreFoundation.framework; sourceTree = SDKROOT; };
+		00000000000000000000000A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		00000000000000000000000C /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		00000000000000000000000E /* MobileCoreServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MobileCoreServices.framework; path = System/Library/Frameworks/MobileCoreServices.framework; sourceTree = SDKROOT; };
+		000000000000000000000010 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		000000000000000000000012 /* OpenGLES.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = OpenGLES.framework; path = System/Library/Frameworks/OpenGLES.framework; sourceTree = SDKROOT; };
+		000000000000000000000014 /* ImageIO.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ImageIO.framework; path = System/Library/Frameworks/ImageIO.framework; sourceTree = SDKROOT; };
+		000000000000000000000016 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
+		000000000000000000000018 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		00000000000000000000001A /* CoreText.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreText.framework; path = System/Library/Frameworks/CoreText.framework; sourceTree = SDKROOT; };
+		00000000000000000000001C /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		00000000000000000000001E /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
+		000000000000000000000020 /* Photos.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Photos.framework; path = System/Library/Frameworks/Photos.framework; sourceTree = SDKROOT; };
+		000000000000000000000022 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		000000000000000000000024 /* CoreBluetooth.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreBluetooth.framework; path = System/Library/Frameworks/CoreBluetooth.framework; sourceTree = SDKROOT; };
+		000000000000000000000026 /* Contacts.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Contacts.framework; path = System/Library/Frameworks/Contacts.framework; sourceTree = SDKROOT; };
+		000000000000000000000028 /* EventKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = EventKit.framework; path = System/Library/Frameworks/EventKit.framework; sourceTree = SDKROOT; };
+		00000000000000000000002A /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = System/Library/Frameworks/CoreLocation.framework; sourceTree = SDKROOT; };
+		00000000000000000000002C /* QtCore */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = QtCore; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtCore.framework/QtCore"; sourceTree = "<group>"; };
+		00000000000000000000002E /* QtGui */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = QtGui; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtGui.framework/QtGui"; sourceTree = "<group>"; };
+		000000000000000000000030 /* QtWidgets */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = QtWidgets; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtWidgets.framework/QtWidgets"; sourceTree = "<group>"; };
+		000000000000000000000032 /* QtOpenGL */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = QtOpenGL; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtOpenGL.framework/QtOpenGL"; sourceTree = "<group>"; };
+		000000000000000000000034 /* QtSvg */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = QtSvg; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtSvg.framework/QtSvg"; sourceTree = "<group>"; };
+		000000000000000000000036 /* libqios.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqios.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/platforms/libqios.a"; sourceTree = "<group>"; };
+		000000000000000000000038 /* libqgif.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqgif.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/imageformats/libqgif.a"; sourceTree = "<group>"; };
+		00000000000000000000003A /* libqico.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqico.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/imageformats/libqico.a"; sourceTree = "<group>"; };
+		00000000000000000000003C /* libqjpeg.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqjpeg.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/imageformats/libqjpeg.a"; sourceTree = "<group>"; };
+		00000000000000000000003E /* libqsvg.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqsvg.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/imageformats/libqsvg.a"; sourceTree = "<group>"; };
+		000000000000000000000040 /* libqsvgicon.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqsvgicon.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/iconengines/libqsvgicon.a"; sourceTree = "<group>"; };
+		000000000000000000000042 /* libqdarwincamerapermission.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqdarwincamerapermission.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/permissions/libqdarwincamerapermission.a"; sourceTree = "<group>"; };
+		000000000000000000000044 /* libqdarwinmicrophonepermission.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqdarwinmicrophonepermission.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/permissions/libqdarwinmicrophonepermission.a"; sourceTree = "<group>"; };
+		000000000000000000000046 /* libqdarwinbluetoothpermission.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqdarwinbluetoothpermission.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/permissions/libqdarwinbluetoothpermission.a"; sourceTree = "<group>"; };
+		000000000000000000000048 /* libqdarwincontactspermission.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqdarwincontactspermission.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/permissions/libqdarwincontactspermission.a"; sourceTree = "<group>"; };
+		00000000000000000000004A /* libqdarwincalendarpermission.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqdarwincalendarpermission.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/permissions/libqdarwincalendarpermission.a"; sourceTree = "<group>"; };
+		00000000000000000000004C /* libqdarwinlocationpermission.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libqdarwinlocationpermission.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/permissions/libqdarwinlocationpermission.a"; sourceTree = "<group>"; };
+		00000000000000000000004E /* libQt6BundledPcre2.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQt6BundledPcre2.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/libQt6BundledPcre2.a"; sourceTree = "<group>"; };
+		000000000000000000000050 /* libQt6BundledHarfbuzz.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQt6BundledHarfbuzz.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/libQt6BundledHarfbuzz.a"; sourceTree = "<group>"; };
+		000000000000000000000052 /* libQt6BundledFreetype.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQt6BundledFreetype.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/libQt6BundledFreetype.a"; sourceTree = "<group>"; };
+		000000000000000000000054 /* libQt6BundledLibpng.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQt6BundledLibpng.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/libQt6BundledLibpng.a"; sourceTree = "<group>"; };
+		000000000000000000000056 /* libQt6BundledLibjpeg.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQt6BundledLibjpeg.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/libQt6BundledLibjpeg.a"; sourceTree = "<group>"; };
+		000000000000000000000058 /* qrc_qpdf_init.cpp.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; name = qrc_qpdf_init.cpp.o; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/objects-Release/Gui_resources_1/.qt/rcc/qrc_qpdf_init.cpp.o"; sourceTree = "<group>"; };
+		00000000000000000000005A /* qrc_gui_shaders_init.cpp.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; name = qrc_gui_shaders_init.cpp.o; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/objects-Release/Gui_resources_2/.qt/rcc/qrc_gui_shaders_init.cpp.o"; sourceTree = "<group>"; };
+		00000000000000000000005C /* qrc_qstyle_init.cpp.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; name = qrc_qstyle_init.cpp.o; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/objects-Release/Widgets_resources_1/.qt/rcc/qrc_qstyle_init.cpp.o"; sourceTree = "<group>"; };
+		00000000000000000000005E /* qrc_qstyle1_init.cpp.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; name = qrc_qstyle1_init.cpp.o; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/objects-Release/Widgets_resources_2/.qt/rcc/qrc_qstyle1_init.cpp.o"; sourceTree = "<group>"; };
+		000000000000000000000060 /* qrc_qstyle_fusion_init.cpp.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; name = qrc_qstyle_fusion_init.cpp.o; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/objects-Release/Widgets_resources_3/.qt/rcc/qrc_qstyle_fusion_init.cpp.o"; sourceTree = "<group>"; };
+		000000000000000000000062 /* qrc_qmessagebox_init.cpp.o */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.objfile"; name = qrc_qmessagebox_init.cpp.o; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/objects-Release/Widgets_resources_4/.qt/rcc/qrc_qmessagebox_init.cpp.o"; sourceTree = "<group>"; };
+		000000000000000000000064 /* libQt6EntryPoint.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQt6EntryPoint.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/libQt6EntryPoint.a"; sourceTree = "<group>"; };
+		000000000000000000000066 /* libQtCore.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQtCore.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/libQtCore.a"; sourceTree = "<group>"; };
+		000000000000000000000068 /* libQtGui.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQtGui.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/libQtGui.a"; sourceTree = "<group>"; };
+		00000000000000000000006A /* libQtWidgets.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQtWidgets.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/libQtWidgets.a"; sourceTree = "<group>"; };
+		00000000000000000000006C /* libQtOpenGL.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQtOpenGL.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/libQtOpenGL.a"; sourceTree = "<group>"; };
+		00000000000000000000006E /* libQtSvg.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libQtSvg.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/libQtSvg.a"; sourceTree = "<group>"; };
+		000000000000000000000070 /* libshiboken6.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libshiboken6.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/shiboken6/libshiboken6.a"; sourceTree = "<group>"; };
+		000000000000000000000072 /* Shiboken.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = Shiboken.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/shiboken6/Shiboken.a"; sourceTree = "<group>"; };
+		000000000000000000000074 /* libpyside6.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libpyside6.a; path = "/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/libpyside6.a"; sourceTree = "<group>"; };
+		000000000000000000000076 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000077 /* MalayalamGames.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MalayalamGames.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		00000000000000000000007C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000004 /* Python.xcframework in Frameworks */,
+				000000000000000000000007 /* IOKit.framework in Frameworks */,
+				000000000000000000000009 /* CoreFoundation.framework in Frameworks */,
+				00000000000000000000000B /* Foundation.framework in Frameworks */,
+				00000000000000000000000D /* UniformTypeIdentifiers.framework in Frameworks */,
+				00000000000000000000000F /* MobileCoreServices.framework in Frameworks */,
+				000000000000000000000011 /* UIKit.framework in Frameworks */,
+				000000000000000000000013 /* OpenGLES.framework in Frameworks */,
+				000000000000000000000015 /* ImageIO.framework in Frameworks */,
+				000000000000000000000017 /* CoreGraphics.framework in Frameworks */,
+				000000000000000000000019 /* QuartzCore.framework in Frameworks */,
+				00000000000000000000001B /* CoreText.framework in Frameworks */,
+				00000000000000000000001D /* Metal.framework in Frameworks */,
+				00000000000000000000001F /* AudioToolbox.framework in Frameworks */,
+				000000000000000000000021 /* Photos.framework in Frameworks */,
+				000000000000000000000023 /* AVFoundation.framework in Frameworks */,
+				000000000000000000000025 /* CoreBluetooth.framework in Frameworks */,
+				000000000000000000000027 /* Contacts.framework in Frameworks */,
+				000000000000000000000029 /* EventKit.framework in Frameworks */,
+				00000000000000000000002B /* CoreLocation.framework in Frameworks */,
+				00000000000000000000002D /* QtCore in Frameworks */,
+				00000000000000000000002F /* QtGui in Frameworks */,
+				000000000000000000000031 /* QtWidgets in Frameworks */,
+				000000000000000000000033 /* QtOpenGL in Frameworks */,
+				000000000000000000000035 /* QtSvg in Frameworks */,
+				000000000000000000000037 /* libqios.a in Frameworks */,
+				000000000000000000000039 /* libqgif.a in Frameworks */,
+				00000000000000000000003B /* libqico.a in Frameworks */,
+				00000000000000000000003D /* libqjpeg.a in Frameworks */,
+				00000000000000000000003F /* libqsvg.a in Frameworks */,
+				000000000000000000000041 /* libqsvgicon.a in Frameworks */,
+				000000000000000000000043 /* libqdarwincamerapermission.a in Frameworks */,
+				000000000000000000000045 /* libqdarwinmicrophonepermission.a in Frameworks */,
+				000000000000000000000047 /* libqdarwinbluetoothpermission.a in Frameworks */,
+				000000000000000000000049 /* libqdarwincontactspermission.a in Frameworks */,
+				00000000000000000000004B /* libqdarwincalendarpermission.a in Frameworks */,
+				00000000000000000000004D /* libqdarwinlocationpermission.a in Frameworks */,
+				00000000000000000000004F /* libQt6BundledPcre2.a in Frameworks */,
+				000000000000000000000051 /* libQt6BundledHarfbuzz.a in Frameworks */,
+				000000000000000000000053 /* libQt6BundledFreetype.a in Frameworks */,
+				000000000000000000000055 /* libQt6BundledLibpng.a in Frameworks */,
+				000000000000000000000057 /* libQt6BundledLibjpeg.a in Frameworks */,
+				000000000000000000000059 /* qrc_qpdf_init.cpp.o in Frameworks */,
+				00000000000000000000005B /* qrc_gui_shaders_init.cpp.o in Frameworks */,
+				00000000000000000000005D /* qrc_qstyle_init.cpp.o in Frameworks */,
+				00000000000000000000005F /* qrc_qstyle1_init.cpp.o in Frameworks */,
+				000000000000000000000061 /* qrc_qstyle_fusion_init.cpp.o in Frameworks */,
+				000000000000000000000063 /* qrc_qmessagebox_init.cpp.o in Frameworks */,
+				000000000000000000000065 /* libQt6EntryPoint.a in Frameworks */,
+				000000000000000000000067 /* libQtCore.a in Frameworks */,
+				000000000000000000000069 /* libQtGui.a in Frameworks */,
+				00000000000000000000006B /* libQtWidgets.a in Frameworks */,
+				00000000000000000000006D /* libQtOpenGL.a in Frameworks */,
+				00000000000000000000006F /* libQtSvg.a in Frameworks */,
+				000000000000000000000071 /* libshiboken6.a in Frameworks */,
+				000000000000000000000073 /* Shiboken.a in Frameworks */,
+				000000000000000000000075 /* libpyside6.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000078 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000001 /* main.mm */,
+				000000000000000000000076 /* Info.plist */,
+				000000000000000000000079 /* Frameworks */,
+				00000000000000000000007A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000079 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000003 /* Python.xcframework */,
+				000000000000000000000006 /* IOKit.framework */,
+				000000000000000000000008 /* CoreFoundation.framework */,
+				00000000000000000000000A /* Foundation.framework */,
+				00000000000000000000000C /* UniformTypeIdentifiers.framework */,
+				00000000000000000000000E /* MobileCoreServices.framework */,
+				000000000000000000000010 /* UIKit.framework */,
+				000000000000000000000012 /* OpenGLES.framework */,
+				000000000000000000000014 /* ImageIO.framework */,
+				000000000000000000000016 /* CoreGraphics.framework */,
+				000000000000000000000018 /* QuartzCore.framework */,
+				00000000000000000000001A /* CoreText.framework */,
+				00000000000000000000001C /* Metal.framework */,
+				00000000000000000000001E /* AudioToolbox.framework */,
+				000000000000000000000020 /* Photos.framework */,
+				000000000000000000000022 /* AVFoundation.framework */,
+				000000000000000000000024 /* CoreBluetooth.framework */,
+				000000000000000000000026 /* Contacts.framework */,
+				000000000000000000000028 /* EventKit.framework */,
+				00000000000000000000002A /* CoreLocation.framework */,
+				00000000000000000000002C /* QtCore */,
+				00000000000000000000002E /* QtGui */,
+				000000000000000000000030 /* QtWidgets */,
+				000000000000000000000032 /* QtOpenGL */,
+				000000000000000000000034 /* QtSvg */,
+				000000000000000000000036 /* libqios.a */,
+				000000000000000000000038 /* libqgif.a */,
+				00000000000000000000003A /* libqico.a */,
+				00000000000000000000003C /* libqjpeg.a */,
+				00000000000000000000003E /* libqsvg.a */,
+				000000000000000000000040 /* libqsvgicon.a */,
+				000000000000000000000042 /* libqdarwincamerapermission.a */,
+				000000000000000000000044 /* libqdarwinmicrophonepermission.a */,
+				000000000000000000000046 /* libqdarwinbluetoothpermission.a */,
+				000000000000000000000048 /* libqdarwincontactspermission.a */,
+				00000000000000000000004A /* libqdarwincalendarpermission.a */,
+				00000000000000000000004C /* libqdarwinlocationpermission.a */,
+				00000000000000000000004E /* libQt6BundledPcre2.a */,
+				000000000000000000000050 /* libQt6BundledHarfbuzz.a */,
+				000000000000000000000052 /* libQt6BundledFreetype.a */,
+				000000000000000000000054 /* libQt6BundledLibpng.a */,
+				000000000000000000000056 /* libQt6BundledLibjpeg.a */,
+				000000000000000000000058 /* qrc_qpdf_init.cpp.o */,
+				00000000000000000000005A /* qrc_gui_shaders_init.cpp.o */,
+				00000000000000000000005C /* qrc_qstyle_init.cpp.o */,
+				00000000000000000000005E /* qrc_qstyle1_init.cpp.o */,
+				000000000000000000000060 /* qrc_qstyle_fusion_init.cpp.o */,
+				000000000000000000000062 /* qrc_qmessagebox_init.cpp.o */,
+				000000000000000000000064 /* libQt6EntryPoint.a */,
+				000000000000000000000066 /* libQtCore.a */,
+				000000000000000000000068 /* libQtGui.a */,
+				00000000000000000000006A /* libQtWidgets.a */,
+				00000000000000000000006C /* libQtOpenGL.a */,
+				00000000000000000000006E /* libQtSvg.a */,
+				000000000000000000000070 /* libshiboken6.a */,
+				000000000000000000000072 /* Shiboken.a */,
+				000000000000000000000074 /* libpyside6.a */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		00000000000000000000007A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000077 /* MalayalamGames.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000088 /* MalayalamGames */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000087 /* Build configuration list for PBXNativeTarget "MalayalamGames" */;
+			buildPhases = (
+				00000000000000000000007B /* Sources */,
+				00000000000000000000007C /* Frameworks */,
+				00000000000000000000007D /* Embed Frameworks */,
+				00000000000000000000007E /* Resources */,
+				00000000000000000000007F /* Process Python libraries */,
+				000000000000000000000080 /* Copy PySide6 Packages */,
+				000000000000000000000081 /* Copy Python Packages */,
+				A7C1625E30BD253B00F47501 /* Copy Assets Folder */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MalayalamGames;
+			productName = MalayalamGames;
+			productReference = 000000000000000000000077 /* MalayalamGames.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000089 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					000000000000000000000088 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 000000000000000000000084 /* Build configuration list for PBXProject "MalayalamGames" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 000000000000000000000078;
+			productRefGroup = 00000000000000000000007A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000088 /* MalayalamGames */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00000000000000000000007E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		00000000000000000000007F /* Process Python libraries */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Process Python libraries";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -e\nsource \"$PROJECT_DIR\"/../../../../.pyside6_ios/Python-iOS/3.15.0rc2/Python.xcframework/build/utils.sh\ninstall_python ../../../../.pyside6_ios/Python-iOS/3.15.0rc2/Python.xcframework\n";
+		};
+		000000000000000000000080 /* Copy PySide6 Packages */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Copy PySide6 Packages";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -e\nPKG=\"$CODESIGNING_FOLDER_PATH/packages\"\nmkdir -p \"$PKG\"\nrsync -a --delete \\\n    --exclude=\"*.a\" --exclude=\"*.h\" --exclude=\"include/\" \\\n    --exclude=\"__pycache__/\" --exclude=\"*.pyc\" \\\n    /Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/ \"$PKG/PySide6/\"\nrsync -a --delete \\\n    --exclude=\"*.a\" --exclude=\"*.h\" --exclude=\"__pycache__/\" --exclude=\"*.pyc\" \\\n    /Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/shiboken6/ \"$PKG/shiboken6/\"\n";
+		};
+		000000000000000000000081 /* Copy Python Packages */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Python Packages";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "set -e\ncp -f /Users/melo/pyprogs/malayalam-game/malayalam_game.py \"$CODESIGNING_FOLDER_PATH\"/malayalam_game.py\ncp -f /Users/melo/pyprogs/malayalam-game/audio_manager.py \"$CODESIGNING_FOLDER_PATH\"/audio_manager.py\ncp -f /Users/melo/pyprogs/malayalam-game/csv_vocab.py \"$CODESIGNING_FOLDER_PATH\"/csv_vocab.py\ncp -f /Users/melo/pyprogs/malayalam-game/custom_vocab.py \"$CODESIGNING_FOLDER_PATH\"/custom_vocab.py\ncp -f /Users/melo/pyprogs/malayalam-game/generate_audio.py \"$CODESIGNING_FOLDER_PATH\"/generate_audio.py\nmkdir -p \"$CODESIGNING_FOLDER_PATH\"/pages\ncp -f /Users/melo/pyprogs/malayalam-game/pages/add_word_page.py \"$CODESIGNING_FOLDER_PATH\"/pages/add_word_page.py\ncp -f /Users/melo/pyprogs/malayalam-game/pages/builder_page.py \"$CODESIGNING_FOLDER_PATH\"/pages/builder_page.py\ncp -f /Users/melo/pyprogs/malayalam-game/pages/match_page.py \"$CODESIGNING_FOLDER_PATH\"/pages/match_page.py\ncp -f /Users/melo/pyprogs/malayalam-game/pages/scrabble_page.py \"$CODESIGNING_FOLDER_PATH\"/pages/scrabble_page.py\ncp -f /Users/melo/pyprogs/malayalam-game/pages/tracing_canvas.py \"$CODESIGNING_FOLDER_PATH\"/pages/tracing_canvas.py\ncp -f /Users/melo/pyprogs/malayalam-game/pages/tracing_page.py \"$CODESIGNING_FOLDER_PATH\"/pages/tracing_page.py\ncp -f /Users/melo/pyprogs/malayalam-game/ui_styles.py \"$CODESIGNING_FOLDER_PATH\"/ui_styles.py\nmkdir -p \"$CODESIGNING_FOLDER_PATH\"/utils\ncp -f /Users/melo/pyprogs/malayalam-game/utils/celebration_audio.py \"$CODESIGNING_FOLDER_PATH\"/utils/celebration_audio.py\ncp -f /Users/melo/pyprogs/malayalam-game/utils/levels.py \"$CODESIGNING_FOLDER_PATH\"/utils/levels.py\ncp -f /Users/melo/pyprogs/malayalam-game/utils/resources.py \"$CODESIGNING_FOLDER_PATH\"/utils/resources.py\ncp -f /Users/melo/pyprogs/malayalam-game/utils/responsive_ui.py \"$CODESIGNING_FOLDER_PATH\"/utils/responsive_ui.py\ncp -f /Users/melo/pyprogs/malayalam-game/validate_csv.py \"$CODESIGNING_FOLDER_PATH\"/validate_csv.py\n";
+		};
+		A7C1625E30BD253B00F47501 /* Copy Assets Folder */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Assets Folder";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "DEST_ASSETS=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/assets\"\nrm -rf \"$DEST_ASSETS\"\nmkdir -p \"$DEST_ASSETS\"\ncp -R \"/Users/melo/pyprogs/malayalam-game/assets/csv\" \"$DEST_ASSETS/\"\ncp -R \"/Users/melo/pyprogs/malayalam-game/assets/audio\" \"$DEST_ASSETS/\"\ncp -R \"/Users/melo/pyprogs/malayalam-game/assets/fonts\" \"$DEST_ASSETS/\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		00000000000000000000007B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000002 /* main.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000082 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_ENABLE_ARC = YES;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 18;
+				LD_ENTRY_POINT = _qt_main_wrapper;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lz",
+					"-lm",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000083 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_ENABLE_ARC = YES;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 18;
+				LD_ENTRY_POINT = _qt_main_wrapper;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lz",
+					"-lm",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		000000000000000000000085 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5PR3HRVLZD;
+				EXECUTABLE_NAME = MalayalamGames_bin;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)/Python.framework/Headers",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/include",
+				);
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtCore.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtGui.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtOpenGL.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtSvg.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtWidgets.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/iconengines",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/imageformats",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/permissions",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/platforms",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/shiboken6",
+				);
+				NEW_SETTING = "";
+				PRODUCT_BUNDLE_IDENTIFIER = com.melo.MalayalamGames;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		000000000000000000000086 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5PR3HRVLZD;
+				EXECUTABLE_NAME = MalayalamGames_bin;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(BUILT_PRODUCTS_DIR)/Python.framework/Headers",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/include",
+				);
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtCore.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtGui.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtOpenGL.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtSvg.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/lib/QtWidgets.framework",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/iconengines",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/imageformats",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/permissions",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/PySide6/Qt/plugins/platforms",
+					"/Users/melo/pyprogs/malayalam-game/deployment/ios_arm64/_wheels/shiboken6",
+				);
+				NEW_SETTING = "";
+				PRODUCT_BUNDLE_IDENTIFIER = com.melo.MalayalamGames;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000084 /* Build configuration list for PBXProject "MalayalamGames" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000082 /* Debug */,
+				000000000000000000000083 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000087 /* Build configuration list for PBXNativeTarget "MalayalamGames" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000085 /* Debug */,
+				000000000000000000000086 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000089 /* Project object */;
+}

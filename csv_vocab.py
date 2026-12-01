@@ -8,20 +8,29 @@
 # (at your option) any later version.
 
 import csv
+import os
 from pathlib import Path
 import shutil
 import sys
 from typing import Any
 
-from pathlib import Path
+from PySide6.QtCore import QStandardPaths
 
-USER_DATA_DIR: Path = Path.home() / ".local" / "share" / "malayalam_games"  # or your platformdirs / app path
-CSV_DIR = Path(USER_DATA_DIR) / "csv_data"
 
-WORD_MATCH_CSV = CSV_DIR / "word_match.csv"
-LETTER_TRACING_CSV = CSV_DIR / "letter_tracing.csv"
-WORD_BUILDER_CSV = CSV_DIR / "word_builder.csv"
-SCRABBLE_RACKS_CSV = CSV_DIR / "scrabble_racks.csv"
+def _default_user_data_dir() -> Path:
+    app_data = QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)
+    if app_data:
+        return Path(app_data)
+    return Path.home() / ".local" / "share" / "MalayalamGames"
+
+
+USER_DATA_DIR: Path = _default_user_data_dir()
+CSV_DIR: Path = USER_DATA_DIR / "csv_data"
+
+WORD_MATCH_CSV: Path = CSV_DIR / "word_match.csv"
+LETTER_TRACING_CSV: Path = CSV_DIR / "letter_tracing.csv"
+WORD_BUILDER_CSV: Path = CSV_DIR / "word_builder.csv"
+SCRABBLE_RACKS_CSV: Path = CSV_DIR / "scrabble_racks.csv"
 
 CSV_HEADERS: dict[str, list[str]] = {
     "word_match.csv": ["id", "ml", "en", "emoji", "cat"],
@@ -36,14 +45,24 @@ def _resource_path(relative_path: str) -> Path:
     return base_dir / relative_path
 
 
-ASSETS_CSV_DIR = _resource_path("assets/csv")
+ASSETS_CSV_DIR: Path = _resource_path("assets/csv")
+
+
+def _safe_id(raw_id: str, fallback: str) -> str:
+    cleaned = Path(raw_id.strip()).name
+    return cleaned or fallback
 
 
 def _write_header_only(target: Path, filename: str) -> None:
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=CSV_HEADERS.get(filename, []))
-        writer.writeheader()
+    tmp_path = target.with_suffix(target.suffix + ".tmp")
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tmp_path.open("w", newline="", encoding="utf-8-sig") as f:
+            writer = csv.DictWriter(f, fieldnames=CSV_HEADERS.get(filename, []))
+            writer.writeheader()
+        os.replace(tmp_path, target)
+    except OSError:
+        tmp_path.unlink(missing_ok=True)
 
 
 def _seed_one_csv(target: Path, filename: str, force: bool = False) -> None:
@@ -52,8 +71,14 @@ def _seed_one_csv(target: Path, filename: str, force: bool = False) -> None:
 
     if force or not target.exists() or target.stat().st_size == 0:
         if source.exists() and source.stat().st_size > 0:
-            shutil.copy2(source, target)
-        elif not target.exists():
+            tmp_path = target.with_suffix(target.suffix + ".tmp")
+            try:
+                shutil.copyfile(source, tmp_path)
+                os.replace(tmp_path, target)
+                return
+            except OSError:
+                tmp_path.unlink(missing_ok=True)
+        if not target.exists():
             _write_header_only(target, filename)
 
 
@@ -72,70 +97,89 @@ def _parse_tiles(raw_tiles: str) -> list[str]:
     return [t.strip() for t in raw_tiles.split(delimiter) if t.strip()]
 
 
-def load_word_match_csv() -> list[dict[str, Any]]:
+def _read_csv_file(csv_path: Path) -> list[dict[str, str]]:
+    with csv_path.open("r", newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        rows: list[dict[str, str]] = []
+        for raw in reader:
+            cleaned = {
+                (k or "").strip(): (v or "").strip()
+                for k, v in raw.items()
+                if k is not None
+            }
+            if any(cleaned.values()):
+                rows.append(cleaned)
+        return rows
+
+
+def _read_csv_rows(csv_path: Path, filename: str) -> list[dict[str, str]]:
     ensure_game_csvs()
+    try:
+        return _read_csv_file(csv_path)
+    except (OSError, csv.Error, UnicodeDecodeError):
+        _seed_one_csv(csv_path, filename, force=True)
+        try:
+            return _read_csv_file(csv_path)
+        except (OSError, csv.Error, UnicodeDecodeError):
+            return []
+
+
+def load_word_match_csv() -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
-    with WORD_MATCH_CSV.open("r", newline="", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            ml = (row.get("ml") or "").strip()
-            en = (row.get("en") or "").strip()
-            if ml and en:
-                items.append({
-                    "id": (row.get("id") or en).strip(),
-                    "ml": ml,
-                    "en": en,
-                    "emoji": (row.get("emoji") or "🌟").strip(),
-                    "cat": (row.get("cat") or "General").strip(),
-                })
+    for row in _read_csv_rows(WORD_MATCH_CSV, "word_match.csv"):
+        ml = row.get("ml", "")
+        en = row.get("en", "")
+        if ml and en:
+            items.append({
+                "id": _safe_id(row.get("id", ""), en),
+                "ml": ml,
+                "en": en,
+                "emoji": row.get("emoji") or "🌟",
+                "cat": row.get("cat") or "General",
+            })
     return items
 
 
 def load_letter_tracing_csv() -> list[dict[str, Any]]:
-    ensure_game_csvs()
     letters: list[dict[str, Any]] = []
-    with LETTER_TRACING_CSV.open("r", newline="", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            char = (row.get("char") or "").strip()
-            if char:
-                letters.append({
-                    "id": (row.get("id") or "").strip(),
-                    "char": char,
-                    "translit": (row.get("translit") or "").strip(),
-                })
+    for row in _read_csv_rows(LETTER_TRACING_CSV, "letter_tracing.csv"):
+        char = row.get("char", "")
+        if char:
+            letters.append({
+                "id": _safe_id(row.get("id", ""), ""),
+                "char": char,
+                "translit": row.get("translit", ""),
+            })
     return letters
 
 
 def load_word_builder_csv() -> list[dict[str, Any]]:
-    ensure_game_csvs()
     puzzles: list[dict[str, Any]] = []
-    with WORD_BUILDER_CSV.open("r", newline="", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            word = (row.get("word") or "").strip()
-            tiles = _parse_tiles(row.get("tiles") or "")
-            if word and tiles:
-                puzzles.append({
-                    "id": (row.get("id") or word).strip(),
-                    "word": word,
-                    "en": (row.get("en") or "").strip(),
-                    "emoji": (row.get("emoji") or "🧩").strip(),
-                    "tiles": tiles,
-                })
+    for row in _read_csv_rows(WORD_BUILDER_CSV, "word_builder.csv"):
+        word = row.get("word", "")
+        tiles = _parse_tiles(row.get("tiles", ""))
+        if word and tiles:
+            puzzles.append({
+                "id": _safe_id(row.get("id", ""), word),
+                "word": word,
+                "en": row.get("en", ""),
+                "emoji": row.get("emoji") or "🧩",
+                "tiles": tiles,
+            })
     return puzzles
 
 
 def load_scrabble_racks_csv() -> list[dict[str, Any]]:
-    ensure_game_csvs()
     racks: list[dict[str, Any]] = []
-    with SCRABBLE_RACKS_CSV.open("r", newline="", encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            tiles = _parse_tiles(row.get("tiles") or "")
-            if not tiles:
-                continue
-            raw_bonus = (row.get("bonus_index") or "").strip()
-            bonus_idx: int | None = None
-            if raw_bonus.isdigit():
-                parsed_idx = int(raw_bonus)
-                if 0 <= parsed_idx < len(tiles):
-                    bonus_idx = parsed_idx
-            racks.append({"tiles": tiles, "bonus_index": bonus_idx})
+    for row in _read_csv_rows(SCRABBLE_RACKS_CSV, "scrabble_racks.csv"):
+        tiles = _parse_tiles(row.get("tiles", ""))
+        if not tiles:
+            continue
+        raw_bonus = row.get("bonus_index", "")
+        bonus_idx: int | None = None
+        if raw_bonus.isdigit():
+            parsed_idx = int(raw_bonus)
+            if 0 <= parsed_idx < len(tiles):
+                bonus_idx = parsed_idx
+        racks.append({"tiles": tiles, "bonus_index": bonus_idx})
     return racks

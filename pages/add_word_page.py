@@ -10,6 +10,7 @@
 import asyncio
 import csv
 import io
+import os
 from pathlib import Path
 import re
 import sys
@@ -75,9 +76,14 @@ class _BatchAudioWorker(QThread):
             self.progress.emit(f"🔊 Synthesizing {idx}/{len(self.rows)}: {ml_text}...")
             try:
                 communicate = edge_tts.Communicate(ml_text, "ml-IN-SobhanaNeural")
-                await communicate.save(str(out_path))
-                generated += 1
+                await asyncio.wait_for(communicate.save(str(out_path)), timeout=15.0)
+                if out_path.exists() and out_path.stat().st_size > 0:
+                    generated += 1
+                else:
+                    out_path.unlink(missing_ok=True)
+                    failed += 1
             except Exception:
+                out_path.unlink(missing_ok=True)
                 failed += 1
 
         return generated, failed
@@ -150,27 +156,31 @@ class AddWordPage(QWidget):
         card_layout.addWidget(self.editor, stretch=1)
 
         btn_row = QHBoxLayout()
-        btn_row.setSpacing(10)
+        btn_row.setSpacing(8)
 
         revert_btn = make_action_button(
-            "↩ Revert from File",
+            "↩ Revert",
             self.load_csv_into_editor,
             variant="orange",
+            min_height=38,
         )
         external_btn = make_action_button(
-            "📝 Open in External Editor",
+            "📝 External App",
             self._open_in_external_editor,
             variant="orange",
+            min_height=38,
         )
         self.audio_btn = make_action_button(
-            "🔊 Generate Missing Audio",
+            "🔊 Gen Audio",
             self._generate_missing_audio,
             variant="orange",
+            min_height=38,
         )
         save_btn = make_action_button(
             "💾 Save CSV",
             self._save_csv,
             variant="green",
+            min_height=38,
         )
 
         btn_row.addWidget(revert_btn)
@@ -276,15 +286,23 @@ class AddWordPage(QWidget):
 
         ensure_game_csvs(force_reset=False)
         csv_path = Path(WORD_MATCH_CSV)
-        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = csv_path.with_suffix(".csv.tmp")
 
         out = io.StringIO()
         writer = csv.DictWriter(out, fieldnames=REQUIRED_MATCH_COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-
         formatted = out.getvalue()
-        csv_path.write_text(formatted, encoding="utf-8-sig")
+
+        try:
+            csv_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path.write_text(formatted, encoding="utf-8-sig")
+            os.replace(tmp_path, csv_path)
+        except OSError as exc:
+            tmp_path.unlink(missing_ok=True)
+            self._set_status(f"❌ Failed to save CSV: {exc}", color="#C1121F")
+            return
+
         self.editor.setPlainText(formatted)
 
         if hasattr(self.win, "refresh_vocab_pool"):
@@ -302,7 +320,10 @@ class AddWordPage(QWidget):
         if opened:
             self._set_status(f"📂 Opened {csv_path.name} in external editor.", color="#2D6A4F")
         else:
-            self._set_status(f"⚠️ Could not open {csv_path} automatically.", color="#C1121F")
+            self._set_status(
+                "⚠️ External file launch is unavailable on this device; edit directly in the box above.",
+                color="#C1121F",
+            )
 
     def _generate_missing_audio(self):
         if self._audio_worker is not None and self._audio_worker.isRunning():
@@ -320,13 +341,17 @@ class AddWordPage(QWidget):
         worker = _BatchAudioWorker(rows=rows, audio_dir=Path(CUSTOM_AUDIO_DIR), parent=self)
         worker.progress.connect(lambda msg: self._set_status(msg, color="#2D6A4F"))
         worker.finished_batch.connect(self._on_audio_batch_finished)
+        worker.finished.connect(self._on_worker_finished)
         worker.finished.connect(worker.deleteLater)
         self._audio_worker = worker
         worker.start()
 
+    def _on_worker_finished(self):
+        self._audio_worker = None
+        self.audio_btn.setEnabled(True)
+
     def _on_audio_batch_finished(self, generated: int, failed: int):
         self.audio_btn.setEnabled(True)
-        self._audio_worker = None
         if failed > 0:
             self._set_status(
                 f"⚠️ Generated {generated} audio file(s), {failed} failed.",

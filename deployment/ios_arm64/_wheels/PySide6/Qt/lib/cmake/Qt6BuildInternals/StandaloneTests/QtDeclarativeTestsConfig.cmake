@@ -1,0 +1,72 @@
+# Copyright (C) 2024 The Qt Company Ltd.
+# SPDX-License-Identifier: BSD-3-Clause
+
+set(__standalone_parts_qt_packages_args
+    QT_MODULE_PACKAGES
+        QmlToolingSettingsPrivate
+        QmlTypeRegistrarPrivate
+        QmlIntegration
+        Qml
+        QmlPreviewPrivate
+        QmlModels
+        QmlCore
+        QmlNetwork
+        QmlWorkerScript
+        QmlMeta
+        QmlLocalStorage
+        QmlXmlListModel
+        Quick
+        QuickLayouts
+        QuickParticles
+        QuickEffects
+        QuickShapes
+        QuickShapesDesignHelpers
+        QuickVectorImageGeneratorPrivate
+        QuickVectorImage
+        QuickVectorImageHelpers
+        QuickWidgets
+        QuickTemplates2
+        QuickControls2Impl
+        QuickControls2
+        QuickControls2BasicStyleImpl
+        QuickControls2Basic
+        QuickControls2FusionStyleImpl
+        QuickControls2Fusion
+        QuickControls2ImagineStyleImpl
+        QuickControls2Imagine
+        QuickControls2MaterialStyleImpl
+        QuickControls2Material
+        QuickControls2UniversalStyleImpl
+        QuickControls2Universal
+        QuickControls2FluentWinUI3StyleImpl
+        QuickControls2FluentWinUI3
+        QuickControls2IOSStyleImpl
+        QuickControls2IOS
+        QuickControls2Native
+        LabsSynchronizer
+        LabsSettings
+        LabsQmlModels
+        LabsFolderListModel
+        LabsAnimation
+        LabsPlatform
+        LabsWavefrontMesh
+        LabsStyleKit
+        LabsStyleKitImpl
+        LabsSharedImage
+        QuickDialogs2Utils
+        QuickDialogs2QuickImpl
+        QuickDialogs2
+        QmlCompiler
+        QmlDomPrivate
+        QmlLintPrivate
+        QmltcPrivate
+        QmlFormatPrivate
+        PacketProtocolPrivate
+        QmlDebugPrivate
+        QuickTest
+        QuickTestUtilsPrivate
+        QuickControlsTestUtilsPrivate
+        QmlDesignSupport
+
+)
+qt_internal_find_standalone_parts_qt_packages(__standalone_parts_qt_packages_args)

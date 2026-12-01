@@ -1,0 +1,1 @@
+#include <QtOpenGL/qopenglfunctions_es2.h> // IWYU pragma: export

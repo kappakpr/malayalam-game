@@ -1,0 +1,5 @@
+QMAKE_PRL_TARGET = QtNetwork
+QMAKE_PRL_CONFIG = static lib_bundle
+QMAKE_PRL_VERSION = 6.12.1
+QMAKE_PRL_LIBS = -F$$[QT_INSTALL_LIBS] -framework QtCore -framework IOKit -framework Foundation -framework UniformTypeIdentifiers -lm $$[QT_INSTALL_LIBS]/libQt6BundledPcre2.a -framework MobileCoreServices -framework UIKit -framework CoreFoundation -framework Security -lz -framework CFNetwork -lresolv -framework Network
+QMAKE_PRL_LIBS_FOR_CMAKE = -F$$[QT_INSTALL_LIBS];-framework;QtCore;-framework IOKit;-framework Foundation;-framework UniformTypeIdentifiers;-lm;$$[QT_INSTALL_LIBS]/libQt6BundledPcre2.a;-framework MobileCoreServices;-framework UIKit;-framework CoreFoundation;-framework Security;-lz;-framework CFNetwork;-lresolv;-framework Network

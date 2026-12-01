@@ -16,34 +16,42 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import math
-import os
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, TypeAlias
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import (
     QColor,
     QFont,
-    QFontDatabase,
     QLinearGradient,
     QPainter,
-    QPen,
+    QRadialGradient,
 )
+
+if TYPE_CHECKING:
+    _SoundEffect: TypeAlias = Any
+else:
+    _SoundEffect: TypeAlias = object
+
+try:
+    from PySide6.QtMultimedia import QSoundEffect
+except ImportError:
+    QSoundEffect = None
+
 from PySide6.QtWidgets import (
     QApplication,
     QHBoxLayout,
     QLabel,
     QMainWindow,
     QMessageBox,
-    QPushButton,
-    QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from audio_manager import AudioManager
+from audio_manager import AudioManager, CACHE_AUDIO_DIR
 from csv_vocab import (
     CSV_DIR,
     ensure_game_csvs,
@@ -64,51 +72,29 @@ from ui_styles import (
     make_action_button,
     make_kid_pattern_tile,
 )
+from utils.celebration_audio import resolve_celebration_sound
+from utils.levels import level_info_for_score
+from utils.resources import load_malayalam_font
+from utils.responsive_ui import (
+    ModeTabButton,
+    ResponsiveHeaderMixin,
+    apply_responsive_window_geometry,
+)
 
 
-def resource_path(relative_path: str) -> Path:
-    base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
-    return base_dir / relative_path
-
-
-class ModeTabButton(QPushButton):
-    """Mode tab button that reliably renders dark green with white text when checked."""
-
-    def __init__(self, text: str, parent=None):
-        super().__init__(text, parent)
-        self.setObjectName("ModeTab")
-        self.setCheckable(True)
-        self.setFocusPolicy(Qt.NoFocus)
-
-    def paintEvent(self, event):
-        if not self.isChecked():
-            super().paintEvent(event)
-            return
-
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.Antialiasing, True)
-
-        rect = self.rect().adjusted(1, 1, -1, -1)
-        painter.setPen(QPen(QColor("#1B4332"), 2))
-        painter.setBrush(QColor("#1B4332"))
-        painter.drawRoundedRect(rect, 10, 10)
-
-        painter.setPen(QColor("#FFFFFF"))
-        painter.setFont(self.font())
-        painter.drawText(self.rect(), Qt.AlignCenter, self.text())
-
-
-class MalayalamGamesWindow(QMainWindow):
-    """Top-level window coordinating game modes, shared CSV pools, stars, and audio."""
+class MalayalamGamesWindow(QMainWindow, ResponsiveHeaderMixin):
+    """Top-level window coordinating game modes, shared CSV pools, stars, levels, and audio."""
 
     def __init__(self):
         super().__init__()
         self.setWindowTitle("മലയാളം പഠിക്കാം — Learn Malayalam")
-        self.setFixedSize(980, 620)
+        apply_responsive_window_geometry(self, default_w=980, default_h=620)
         self._bg_tile = make_kid_pattern_tile(128)
 
-        self.ml_font_family = self._load_malayalam_font()
+        self.ml_font_family = load_malayalam_font()
         self.score = 0
+        self.level, self.level_title = level_info_for_score(self.score)
+        self._celebration_until = 0.0
 
         self.vocab_items: list[dict] = []
         self.trace_letters: list[dict] = []
@@ -118,10 +104,18 @@ class MalayalamGamesWindow(QMainWindow):
         self.audio = AudioManager(self, parent=self)
         self.audio.say_phrase("Try again", voice="en-US-AriaNeural", play_immediately=False)
 
+        # Set force_regen_fallback=True once during testing to overwrite cached WAVs.
+        self._celebration_sound_path = resolve_celebration_sound(
+            CACHE_AUDIO_DIR,
+            force_regen_fallback=True,
+            allow_system_sound=False,
+        )
+        self._celebration_effect = self._init_celebration_sound()
+
         self._setup_ui()
         self.refresh_vocab_pool(reset_round=True)
 
-        self._stars = create_twinkling_stars(1040, 620, count=22)
+        self._stars = create_twinkling_stars(max(360, self.width()), max(520, self.height()), count=22)
         self._start_time = time.monotonic()
 
         self._twinkle_timer = QTimer(self)
@@ -129,9 +123,136 @@ class MalayalamGamesWindow(QMainWindow):
         self._twinkle_timer.timeout.connect(self._on_twinkle_tick)
         self._twinkle_timer.start()
 
+    def _format_level_text(self, level: int, title: str, celebrating: bool = False) -> str:
+        clean_title = (title or "").strip()
+        prefix = f"Level {level}"
+        if clean_title.lower().startswith(prefix.lower()):
+            clean_title = clean_title[len(prefix) :].lstrip(" ·:-–—").strip()
+        narrow = self.width() > 0 and self.width() < 680
+        icon = "🎉" if celebrating else "🌱"
+        if narrow:
+            return f"{icon} Lv {level}"
+        return f"{icon} Level {level} · {clean_title}" if clean_title else f"{icon} Level {level}"
+
+    def _init_celebration_sound(self) -> _SoundEffect | None:
+        if QSoundEffect is None:
+            print("[CelebrationAudio] QSoundEffect unavailable; skipping sound effect init.")
+            return None
+        sound_path = self._celebration_sound_path
+        if sound_path is None:
+            print("[CelebrationAudio] No celebration sound path resolved.")
+            return None
+        if not sound_path.exists() or sound_path.stat().st_size <= 0:
+            print(f"[CelebrationAudio] Sound file missing or empty: {sound_path}")
+            return None
+        if sound_path.suffix.lower() == ".mp3":
+            return None
+
+        url = QUrl.fromLocalFile(str(sound_path.resolve()))
+        if not url.isValid() or not url.isLocalFile():
+            print(f"[CelebrationAudio] Invalid local URL for sound: {sound_path}")
+            return None
+
+        effect = QSoundEffect(self)
+        effect.setSource(url)
+        effect.setVolume(0.85)
+        print(f"[CelebrationAudio] Loaded sound: {sound_path} (loaded={effect.isLoaded()})")
+        return effect
+
+    def _play_celebration_sound(self) -> None:
+        sound_effect = getattr(self, "_celebration_sound", None)
+        if sound_effect is not None and getattr(sound_effect, "isLoaded", lambda: False)():
+            sound_effect.play()
+            return
+
+        sound_path = getattr(self, "_celebration_sound_path", None)
+        audio_mgr = getattr(self, "audio", None)
+        if sound_path and audio_mgr is not None and hasattr(audio_mgr, "_play_local_mp3"):
+            path_obj = Path(sound_path)
+            if path_obj.exists() and path_obj.stat().st_size > 0:
+                audio_mgr._play_local_mp3(str(path_obj.resolve()))
+                return
+
+        print("[CelebrationAudio] Skip playback: QSoundEffect invalid.")
+
+    def _play_celebration_sound_when_ready(self):
+        effect = self._celebration_effect
+        if effect is None or not effect.source().isValid():
+            return
+        if QSoundEffect is not None and effect.status() == QSoundEffect.Error:
+            print("[CelebrationAudio] Deferred playback aborted due to QSoundEffect error.")
+            return
+        effect.stop()
+        effect.play()
+
+    def _trigger_level_celebration(self, level: int, title: str):
+        self._celebration_until = time.monotonic() + 3.2
+        self._play_celebration_sound()
+        self.level_lbl.setText(self._format_level_text(level, title, celebrating=True))
+        self.level_lbl.setStyleSheet(
+            "background: #FFD166; color: #1B4332; padding: 7px 13px; "
+            "border: 2px solid #2D6A4F; border-radius: 12px; font-size: 13px; font-weight: bold;"
+        )
+        self.update()
+
+    def _paint_level_celebration(self, painter: QPainter, elapsed: float, w: float, h: float):
+        remaining = self._celebration_until - time.monotonic()
+        if remaining <= 0.0:
+            self.level_lbl.setStyleSheet(
+                "background: #E9F5EE; color: #1B4332; padding: 7px 13px; "
+                "border-radius: 12px; font-size: 13px; font-weight: bold;"
+            )
+            return
+
+        intensity = min(1.0, remaining / 0.7)
+        pulse = 0.5 + 0.5 * math.sin(elapsed * 12.0)
+
+        painter.save()
+        painter.setRenderHint(QPainter.Antialiasing, True)
+
+        center_x = w * 0.5
+        center_y = h * 0.42
+        radius = max(w, h) * (0.55 + 0.12 * pulse)
+        glow = QRadialGradient(center_x, center_y, radius)
+        glow.setColorAt(0.0, QColor(255, 224, 102, int(95 * intensity)))
+        glow.setColorAt(0.6, QColor(116, 198, 157, int(55 * intensity)))
+        glow.setColorAt(1.0, QColor(255, 255, 255, 0))
+        painter.fillRect(self.rect(), glow)
+
+        palette = [
+            QColor(255, 140, 66, int(215 * intensity)),
+            QColor(64, 145, 108, int(215 * intensity)),
+            QColor(255, 209, 102, int(230 * intensity)),
+            QColor(239, 71, 111, int(200 * intensity)),
+        ]
+        for idx in range(18):
+            angle = (idx / 18.0) * math.tau + elapsed * 1.4
+            travel = ((elapsed * 1.1 + idx * 0.17) % 1.0)
+            cx = (0.12 + 0.76 * ((idx * 37) % 100) / 100.0) * w + math.cos(angle) * 24.0 * travel
+            cy = (0.15 + 0.70 * ((idx * 53) % 100) / 100.0) * h - travel * 48.0
+            burst_r = 6.0 + 5.0 * math.sin(elapsed * 9.0 + idx)
+            painter.setBrush(palette[idx % len(palette)])
+            painter.setPen(Qt.NoPen)
+            painter.drawEllipse(int(cx - burst_r), int(cy - burst_r), int(burst_r * 2), int(burst_r * 2))
+
+        painter.restore()
+
     def _on_twinkle_tick(self):
         if self.isVisible():
             self.update()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "level_lbl"):
+            self.level_lbl.setText(
+                self._format_level_text(
+                    self.level,
+                    self.level_title,
+                    celebrating=time.monotonic() < self._celebration_until,
+                )
+            )
+        if hasattr(self, "_relayout_top_bar"):
+            self._relayout_top_bar()
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -167,11 +288,23 @@ class MalayalamGamesWindow(QMainWindow):
                 glow_strength=shine,
             )
 
+        self._paint_level_celebration(painter, elapsed, w, h)
+
         super().paintEvent(event)
 
     def add_stars(self, points: int):
         self.score += points
         self.score_lbl.setText(f"⭐ Stars: {self.score}")
+
+        new_level, new_title = level_info_for_score(self.score)
+        if new_level > self.level:
+            self.level = new_level
+            self.level_title = new_title
+            self._trigger_level_celebration(self.level, self.level_title)
+        else:
+            self.level = new_level
+            self.level_title = new_title
+            self.level_lbl.setText(self._format_level_text(self.level, self.level_title))
 
     def play_audio(self, file_id: str, followup_phrase: tuple[str, str] | None = None):
         self.audio.play_audio(file_id, followup_phrase=followup_phrase)
@@ -180,20 +313,10 @@ class MalayalamGamesWindow(QMainWindow):
         self.audio.say_phrase(text, voice=voice, play_immediately=play_immediately)
 
     def closeEvent(self, event):
+        if self._celebration_effect is not None:
+            self._celebration_effect.stop()
         self.audio.shutdown()
         super().closeEvent(event)
-
-    def _load_malayalam_font(self) -> str:
-        font_path = resource_path("assets/fonts/NotoSansMalayalam-Bold.ttf")
-        if os.path.exists(font_path):
-            font_id = QFontDatabase.addApplicationFont(str(font_path))
-            families = QFontDatabase.applicationFontFamilies(font_id)
-            if families:
-                return families[0]
-        for candidate in ("Kohinoor Malayalam", "Malayalam Sangam MN", "Arial Unicode MS"):
-            if candidate in QFontDatabase.families():
-                return candidate
-        return QApplication.font().family()
 
     def _on_reload_csv_clicked(self):
         ensure_game_csvs(force_reset=False)
@@ -272,13 +395,9 @@ class MalayalamGamesWindow(QMainWindow):
         root.setContentsMargins(12, 10, 12, 10)
         root.setSpacing(8)
 
-        header = QHBoxLayout()
-        header.setSpacing(6)
-
         self.title_lbl = QLabel("മലയാളം പഠിക്കാം")
         self.title_lbl.setFont(QFont(self.ml_font_family, 15, QFont.Bold))
         self.title_lbl.setStyleSheet("color: #1B4332; background: transparent;")
-        self.title_lbl.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
         self.tab_match = ModeTabButton("🎯 Match")
         self.tab_match.setChecked(True)
@@ -301,23 +420,18 @@ class MalayalamGamesWindow(QMainWindow):
             min_height=32,
         )
 
-        for tab in (
-            self.tab_match,
-            self.tab_trace,
-            self.tab_words,
-            self.tab_scrabble,
-            self.tab_add,
-            self.reload_csv_btn,
-            self.reset_csv_btn,
-        ):
-            tab.setMinimumHeight(32)
-            tab.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Fixed)
-
         self.tab_match.clicked.connect(lambda: self.switch_mode(0))
         self.tab_trace.clicked.connect(lambda: self.switch_mode(1))
         self.tab_words.clicked.connect(lambda: self.switch_mode(2))
         self.tab_scrabble.clicked.connect(lambda: self.switch_mode(3))
         self.tab_add.clicked.connect(lambda: self.switch_mode(4))
+
+        self.level_lbl = QLabel(self._format_level_text(self.level, self.level_title))
+        self.level_lbl.setMinimumHeight(36)
+        self.level_lbl.setStyleSheet(
+            "background: #E9F5EE; color: #1B4332; padding: 7px 13px; "
+            "border-radius: 12px; font-size: 13px; font-weight: bold;"
+        )
 
         self.score_lbl = QLabel("⭐ Stars: 0")
         self.score_lbl.setMinimumHeight(36)
@@ -326,18 +440,23 @@ class MalayalamGamesWindow(QMainWindow):
             "border-radius: 12px; font-size: 14px; font-weight: bold;"
         )
 
-        header.addWidget(self.title_lbl)
-        header.addSpacing(6)
-        header.addWidget(self.tab_match)
-        header.addWidget(self.tab_trace)
-        header.addWidget(self.tab_words)
-        header.addWidget(self.tab_scrabble)
-        header.addWidget(self.tab_add)
-        header.addStretch()
-        header.addWidget(self.reload_csv_btn)
-        header.addWidget(self.reset_csv_btn)
-        header.addWidget(self.score_lbl)
-        root.addLayout(header)
+        header_layout = self._build_responsive_header(
+            title_widget=self.title_lbl,
+            tab_buttons=[
+                self.tab_match,
+                self.tab_trace,
+                self.tab_words,
+                self.tab_scrabble,
+                self.tab_add,
+            ],
+            action_widgets=[
+                self.reload_csv_btn,
+                self.reset_csv_btn,
+                self.level_lbl,
+                self.score_lbl,
+            ],
+        )
+        root.addLayout(header_layout)
 
         self.match_page = MatchPage(self)
         self.tracing_page = TracingPage(self)
@@ -353,7 +472,7 @@ class MalayalamGamesWindow(QMainWindow):
         self.stack.addWidget(self.builder_page)
         self.stack.addWidget(self.scrabble_page)
         self.stack.addWidget(self.add_word_page)
-        root.addWidget(self.stack)
+        root.addWidget(self.stack, stretch=1)
 
         footer = QHBoxLayout()
         footer.addStretch()
@@ -489,6 +608,8 @@ class MalayalamGamesWindow(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
+    app.setApplicationName("MalayalamGames")
+    app.setOrganizationName("KududuKukudu")
     window = MalayalamGamesWindow()
     window.show()
     sys.exit(app.exec())

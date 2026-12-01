@@ -1,0 +1,5 @@
+QMAKE_PRL_TARGET = libqsvgicon.a
+QMAKE_PRL_CONFIG = static
+QMAKE_PRL_VERSION = 6.12.1
+QMAKE_PRL_LIBS = -F$$[QT_INSTALL_LIBS] -framework QtSvg -framework QtGui -framework QtCore -framework IOKit -framework UniformTypeIdentifiers -lm $$[QT_INSTALL_LIBS]/libQt6BundledPcre2.a -framework MobileCoreServices -framework OpenGLES -framework ImageIO -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework Foundation $$[QT_INSTALL_LIBS]/libQt6BundledHarfbuzz.a -framework CoreText -framework UIKit $$[QT_INSTALL_LIBS]/libQt6BundledFreetype.a $$[QT_INSTALL_LIBS]/libQt6BundledLibpng.a -framework Metal -lz
+QMAKE_PRL_LIBS_FOR_CMAKE = -F$$[QT_INSTALL_LIBS];-framework;QtSvg;-framework;QtGui;-framework;QtCore;-framework IOKit;-framework UniformTypeIdentifiers;-lm;$$[QT_INSTALL_LIBS]/libQt6BundledPcre2.a;-framework MobileCoreServices;-framework OpenGLES;-framework ImageIO;-framework CoreFoundation;-framework CoreGraphics;-framework QuartzCore;-framework Foundation;$$[QT_INSTALL_LIBS]/libQt6BundledHarfbuzz.a;-framework CoreText;-framework UIKit;$$[QT_INSTALL_LIBS]/libQt6BundledFreetype.a;$$[QT_INSTALL_LIBS]/libQt6BundledLibpng.a;-framework Metal;-lz

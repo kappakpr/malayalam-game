@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -95,8 +96,8 @@ class ScrabblePage(QWidget):
             color: #1B4332;
             border: 2px solid #2D6A4F;
             border-radius: 14px;
-            min-width: 66px;
-            min-height: 70px;
+            min-width: 58px;
+            min-height: 62px;
         }
         QPushButton#BoardTile:hover {
             background-color: #FFF3E6;
@@ -112,8 +113,8 @@ class ScrabblePage(QWidget):
             color: #1B4332;
             border: 2px solid #E9B44C;
             border-radius: 14px;
-            min-width: 68px;
-            min-height: 72px;
+            min-width: 58px;
+            min-height: 64px;
         }
         QPushButton#RackTile:hover {
             background-color: #FFF3C4;
@@ -179,6 +180,37 @@ class ScrabblePage(QWidget):
         btn.setChecked(is_selected)
         btn.setStyleSheet(self.CAT_SELECTED_STYLE if is_selected else self.CAT_UNSELECTED_STYLE)
         btn.update()
+
+    def _apply_responsive_banner(self):
+        if not hasattr(self, "_banner_layout") or not hasattr(self, "_banner_btn_row"):
+            return
+        narrow = self.width() > 0 and self.width() < 680
+        while self._banner_layout.count():
+            item = self._banner_layout.takeAt(0)
+            if item.widget():
+                self._banner_layout.removeWidget(item.widget())
+            elif item.layout():
+                self._banner_layout.removeItem(item.layout())
+        while self._banner_btn_row.count():
+            item = self._banner_btn_row.takeAt(0)
+            if item.widget():
+                self._banner_btn_row.removeWidget(item.widget())
+
+        self.rack_title_lbl.setFont(
+            QFont(self.window.ml_font_family, 15 if narrow else 18, QFont.Bold)
+        )
+        for btn in (self.submit_btn, self.shuffle_btn, self.clear_btn, self.new_rack_btn):
+            btn.setMinimumHeight(34 if narrow else 40)
+            self._banner_btn_row.addWidget(btn)
+
+        if narrow:
+            self._banner_layout.setContentsMargins(12, 8, 12, 8)
+            self._banner_layout.addWidget(self.rack_title_lbl)
+            self._banner_layout.addWidget(self._btn_scroll)
+        else:
+            self._banner_layout.setContentsMargins(20, 10, 20, 10)
+            self._banner_layout.addWidget(self.rack_title_lbl, stretch=1)
+            self._banner_layout.addWidget(self._btn_scroll)
 
     def _build_ui(self):
         ml_font = self.window.ml_font_family
@@ -260,25 +292,42 @@ class ScrabblePage(QWidget):
         # Frosted Scrabble action banner
         banner = QFrame()
         style_frosted_panel(banner, object_name="ScrabbleBanner", alpha=125, radius=18)
-        banner_layout = QHBoxLayout(banner)
-        banner_layout.setContentsMargins(20, 10, 20, 10)
-        banner_layout.setSpacing(10)
+        self._banner_layout = QVBoxLayout(banner)
+        self._banner_layout.setContentsMargins(14, 8, 14, 8)
+        self._banner_layout.setSpacing(6)
 
         self.rack_title_lbl = QLabel("🎲 Scrabble Rack  •  Form a Malayalam word!")
-        self.rack_title_lbl.setFont(QFont(ml_font, 18, QFont.Bold))
+        self.rack_title_lbl.setFont(QFont(ml_font, 16, QFont.Bold))
         self.rack_title_lbl.setStyleSheet("color: #1B4332; background: transparent; border: none;")
+        self.rack_title_lbl.setWordWrap(True)
 
-        submit_btn = QPushButton("✅ Submit Word")
-        submit_btn.setObjectName("ActionBtn")
-        submit_btn.setMinimumHeight(40)
-        submit_btn.setStyleSheet("""
+        self._btn_scroll = QScrollArea()
+        self._btn_scroll.setWidgetResizable(True)
+        self._btn_scroll.setFixedHeight(44)
+        self._btn_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._btn_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._btn_scroll.setFrameShape(QFrame.NoFrame)
+        make_translucent_widget(self._btn_scroll)
+
+        btn_container = QWidget()
+        make_translucent_widget(btn_container)
+        self._banner_btn_row = QHBoxLayout(btn_container)
+        self._banner_btn_row.setContentsMargins(0, 2, 0, 2)
+        self._banner_btn_row.setSpacing(4)
+        self._btn_scroll.setWidget(btn_container)
+
+        self.submit_btn = QPushButton("✅ Submit")
+        self.submit_btn.setObjectName("ActionBtn")
+        self.submit_btn.setMinimumHeight(34)
+        self.submit_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.submit_btn.setStyleSheet("""
             QPushButton#ActionBtn {
                 background-color: #2D6A4F;
                 color: #FFFFFF;
                 border: none;
-                border-radius: 12px;
-                padding: 8px 16px;
-                font-size: 14px;
+                border-radius: 10px;
+                padding: 5px 8px;
+                font-size: 12px;
                 font-weight: bold;
             }
             QPushButton#ActionBtn:hover {
@@ -286,18 +335,19 @@ class ScrabblePage(QWidget):
                 color: #FFFFFF;
             }
         """)
-        submit_btn.clicked.connect(self.submit_word)
+        self.submit_btn.clicked.connect(self.submit_word)
 
-        shuffle_btn = QPushButton("🔀 Shuffle")
-        shuffle_btn.setMinimumHeight(40)
-        shuffle_btn.setStyleSheet("""
+        self.shuffle_btn = QPushButton("🔀 Shuffle")
+        self.shuffle_btn.setMinimumHeight(34)
+        self.shuffle_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.shuffle_btn.setStyleSheet("""
             QPushButton {
                 background-color: rgba(255, 255, 255, 230);
                 color: #1B4332;
                 border: 2px solid #95D5B2;
-                border-radius: 12px;
-                padding: 8px 14px;
-                font-size: 14px;
+                border-radius: 10px;
+                padding: 5px 8px;
+                font-size: 12px;
                 font-weight: bold;
             }
             QPushButton:hover {
@@ -305,18 +355,19 @@ class ScrabblePage(QWidget):
                 border-color: #40916C;
             }
         """)
-        shuffle_btn.clicked.connect(self.shuffle_rack)
+        self.shuffle_btn.clicked.connect(self.shuffle_rack)
 
-        clear_btn = QPushButton("↩ Clear")
-        clear_btn.setMinimumHeight(40)
-        clear_btn.setStyleSheet("""
+        self.clear_btn = QPushButton("↩ Clear")
+        self.clear_btn.setMinimumHeight(34)
+        self.clear_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.clear_btn.setStyleSheet("""
             QPushButton {
                 background-color: rgba(255, 255, 255, 230);
                 color: #1B4332;
                 border: 2px solid #95D5B2;
-                border-radius: 12px;
-                padding: 8px 14px;
-                font-size: 14px;
+                border-radius: 10px;
+                padding: 5px 8px;
+                font-size: 12px;
                 font-weight: bold;
             }
             QPushButton:hover {
@@ -324,18 +375,19 @@ class ScrabblePage(QWidget):
                 border-color: #40916C;
             }
         """)
-        clear_btn.clicked.connect(self.clear_board_tiles)
+        self.clear_btn.clicked.connect(self.clear_board_tiles)
 
-        new_rack_btn = QPushButton("🎲 New Rack")
-        new_rack_btn.setMinimumHeight(40)
-        new_rack_btn.setStyleSheet("""
+        self.new_rack_btn = QPushButton("🎲 New")
+        self.new_rack_btn.setMinimumHeight(34)
+        self.new_rack_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.new_rack_btn.setStyleSheet("""
             QPushButton {
                 background-color: #FF8C42;
                 color: #FFFFFF;
                 border: none;
-                border-radius: 12px;
-                padding: 8px 14px;
-                font-size: 14px;
+                border-radius: 10px;
+                padding: 5px 8px;
+                font-size: 12px;
                 font-weight: bold;
             }
             QPushButton:hover {
@@ -343,41 +395,54 @@ class ScrabblePage(QWidget):
                 color: #FFFFFF;
             }
         """)
-        new_rack_btn.clicked.connect(self.next_rack)
+        self.new_rack_btn.clicked.connect(self.next_rack)
 
-        banner_layout.addWidget(self.rack_title_lbl)
-        banner_layout.addStretch()
-        banner_layout.addWidget(submit_btn)
-        banner_layout.addWidget(shuffle_btn)
-        banner_layout.addWidget(clear_btn)
-        banner_layout.addWidget(new_rack_btn)
+        self._apply_responsive_banner()
         layout.addWidget(banner)
 
-        # Active word staging strip (transparent over star backdrop)
+        # Scrollable active word staging strip
+        board_scroll = QScrollArea()
+        board_scroll.setWidgetResizable(True)
+        board_scroll.setFixedHeight(80)
+        board_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        board_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        board_scroll.setFrameShape(QFrame.NoFrame)
+        make_translucent_widget(board_scroll)
+
         board_wrap = QWidget()
         make_translucent_widget(board_wrap)
         self.board_layout = QHBoxLayout(board_wrap)
-        self.board_layout.setContentsMargins(8, 8, 8, 8)
-        self.board_layout.setSpacing(10)
+        self.board_layout.setContentsMargins(6, 4, 6, 4)
+        self.board_layout.setSpacing(8)
         self.board_layout.setAlignment(Qt.AlignCenter)
-        layout.addWidget(board_wrap)
+        board_scroll.setWidget(board_wrap)
+        layout.addWidget(board_scroll)
 
-        # Scrabble tile tray (transparent over star backdrop)
+        # Scrollable Scrabble tile tray
+        rack_scroll = QScrollArea()
+        rack_scroll.setWidgetResizable(True)
+        rack_scroll.setFixedHeight(84)
+        rack_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        rack_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        rack_scroll.setFrameShape(QFrame.NoFrame)
+        make_translucent_widget(rack_scroll)
+
         rack_wrap = QWidget()
         make_translucent_widget(rack_wrap)
         self.rack_layout = QHBoxLayout(rack_wrap)
-        self.rack_layout.setContentsMargins(8, 8, 8, 8)
-        self.rack_layout.setSpacing(10)
+        self.rack_layout.setContentsMargins(6, 4, 6, 4)
+        self.rack_layout.setSpacing(8)
         self.rack_layout.setAlignment(Qt.AlignCenter)
-        layout.addWidget(rack_wrap)
+        rack_scroll.setWidget(rack_wrap)
+        layout.addWidget(rack_scroll)
 
         # Frosted scored words summary panel
         self.words_panel = QFrame()
         style_frosted_panel(self.words_panel, object_name="ScrabbleWordsPanel", alpha=115, radius=16)
         words_layout = QHBoxLayout(self.words_panel)
-        words_layout.setContentsMargins(16, 10, 16, 10)
+        words_layout.setContentsMargins(14, 8, 14, 8)
         self.words_lbl = QLabel("Words Made: —")
-        self.words_lbl.setFont(QFont(ml_font, 15, QFont.Bold))
+        self.words_lbl.setFont(QFont(ml_font, 14, QFont.Bold))
         self.words_lbl.setStyleSheet("color: #1B4332; background: transparent; border: none;")
         self.words_lbl.setWordWrap(True)
         words_layout.addWidget(self.words_lbl)
@@ -386,16 +451,24 @@ class ScrabblePage(QWidget):
         layout.addStretch(1)
 
         # Feedback line
-        self.feedback_lbl = QLabel("Tap tiles from your rack to make a Malayalam word, then tap Submit Word!")
+        self.feedback_lbl = QLabel(
+            "Tap rack tiles to make a Malayalam word, then tap Submit Word!"
+        )
         self.feedback_lbl.setAlignment(Qt.AlignCenter)
+        self.feedback_lbl.setWordWrap(True)
         self.feedback_lbl.setAttribute(Qt.WA_TranslucentBackground, True)
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 15px; font-weight: bold; color: #1B4332; background: transparent;"
         )
         layout.addWidget(self.feedback_lbl)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._apply_responsive_banner()
+
     def showEvent(self, event):
         super().showEvent(event)
+        self._apply_responsive_banner()
         QTimer.singleShot(0, self._update_cat_arrows)
 
     def _scroll_categories(self, delta_px: int):
@@ -494,9 +567,11 @@ class ScrabblePage(QWidget):
 
         cat_label = "" if self.selected_category == "All" else f" [{self.selected_category}]"
         self.rack_title_lbl.setText(f"🎲 Scrabble{cat_label}  •  Pick tiles to form a word")
-        self.feedback_lbl.setText("Tap rack tiles to build a Malayalam word, then press Submit Word.")
+        self.feedback_lbl.setText(
+            "Tap rack tiles to build a Malayalam word, then press Submit Word."
+        )
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 15px; font-weight: bold; color: #1B4332; background: transparent;"
         )
         self._rebuild_widgets()
 
@@ -535,7 +610,7 @@ class ScrabblePage(QWidget):
         self._refresh_visuals()
         self.feedback_lbl.setText("Board cleared! Tap rack tiles to form a word.")
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 15px; font-weight: bold; color: #1B4332; background: transparent;"
         )
 
     def _rebuild_widgets(self):
@@ -549,7 +624,7 @@ class ScrabblePage(QWidget):
         for pos, r_idx in enumerate(self.active_rack_indices):
             b_btn = QPushButton(self.tiles[r_idx])
             b_btn.setObjectName("BoardTile")
-            b_btn.setFont(QFont(ml_font, 26, QFont.Bold))
+            b_btn.setFont(QFont(ml_font, 22, QFont.Bold))
             b_btn.setStyleSheet(self.BOARD_TILE_STYLE)
             b_btn.clicked.connect(lambda checked=False, p=pos: self._on_board_tile_clicked(p))
             self.board_layout.addWidget(b_btn)
@@ -558,8 +633,8 @@ class ScrabblePage(QWidget):
         if not self.board_buttons:
             placeholder = QLabel("Tap tiles below to place them here")
             placeholder.setStyleSheet(
-                "font-size: 15px; font-weight: bold; color: #2D6A4F; "
-                "background: rgba(255, 255, 255, 130); padding: 14px 22px; "
+                "font-size: 14px; font-weight: bold; color: #2D6A4F; "
+                "background: rgba(255, 255, 255, 130); padding: 12px 18px; "
                 "border: 2px dashed rgba(64, 145, 108, 175); border-radius: 14px;"
             )
             self.board_layout.addWidget(placeholder)
@@ -567,7 +642,7 @@ class ScrabblePage(QWidget):
         for r_idx, tok in enumerate(self.tiles):
             t_btn = QPushButton(tok)
             t_btn.setObjectName("RackTile")
-            t_btn.setFont(QFont(ml_font, 26, QFont.Bold))
+            t_btn.setFont(QFont(ml_font, 22, QFont.Bold))
             t_btn.setEnabled(not self.rack_used[r_idx])
             t_btn.setStyleSheet(self.RACK_TILE_STYLE)
             t_btn.clicked.connect(lambda checked=False, i=r_idx: self._on_rack_tile_clicked(i))
@@ -610,7 +685,7 @@ class ScrabblePage(QWidget):
         if not formed:
             self.feedback_lbl.setText("Tap at least one tile first!")
             self.feedback_lbl.setStyleSheet(
-                "font-size: 17px; font-weight: bold; color: #D9534F; background: transparent;"
+                "font-size: 15px; font-weight: bold; color: #D9534F; background: transparent;"
             )
             return
 
@@ -628,7 +703,7 @@ class ScrabblePage(QWidget):
 
             self.feedback_lbl.setText(f"🎉 Great word! +{pts} pts:  {label}")
             self.feedback_lbl.setStyleSheet(
-                "font-size: 18px; font-weight: bold; color: #1B7A43; background: transparent;"
+                "font-size: 16px; font-weight: bold; color: #1B7A43; background: transparent;"
             )
             if matched.get("id"):
                 self.window.play_audio(matched["id"])
@@ -641,11 +716,11 @@ class ScrabblePage(QWidget):
                 f"'{formed}' isn't in the word list yet—tap a staged tile to remove it or press Clear."
             )
             self.feedback_lbl.setStyleSheet(
-                "font-size: 17px; font-weight: bold; color: #D9534F; background: transparent;"
+                "font-size: 15px; font-weight: bold; color: #D9534F; background: transparent;"
             )
 
     def show_reloaded_feedback(self):
         self.feedback_lbl.setText("🔄 Reloaded CSV data.")
         self.feedback_lbl.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: #1B4332; background: transparent;"
+            "font-size: 15px; font-weight: bold; color: #1B4332; background: transparent;"
         )

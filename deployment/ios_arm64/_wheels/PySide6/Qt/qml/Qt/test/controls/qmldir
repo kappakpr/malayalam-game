@@ -1,0 +1,9 @@
+module Qt.test.controls
+export 6.12
+linktarget Qt6::QuickControlsTestUtilsPrivateplugin
+optional plugin quickcontrolstestutilsprivateplugin
+classname Qt_test_controlsPlugin
+typeinfo QuickControlsTestUtilsPrivate.qmltypes
+depends QtQuick auto
+prefer :/qt-project.org/imports/Qt/test/controls/
+

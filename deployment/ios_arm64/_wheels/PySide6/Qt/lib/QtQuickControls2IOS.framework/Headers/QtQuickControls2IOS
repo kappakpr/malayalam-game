@@ -1,0 +1,5 @@
+#ifndef QT_QTQUICKCONTROLS2IOS_MODULE_H
+#define QT_QTQUICKCONTROLS2IOS_MODULE_H
+#include <QtQuickControls2IOS/QtQuickControls2IOSDepends>
+#include <QtQuickControls2IOS/qtquickcontrols2iosversion.h>
+#endif
